@@ -174,8 +174,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!error) {
           await updateBalance();
-          demoTx.unshift({ name: "Deposit", time: "Just now", amount: amt, type: "credit" });
-          renderTransactions();
           addForm.reset();
           closeAddModal();
         } else {
