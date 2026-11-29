@@ -246,12 +246,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Clear wallet history
-  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-  if (clearHistoryBtn) {
-    clearHistoryBtn.addEventListener("click", clearWalletHistory);
-  }
-
   // Highlight active bottom nav based on current page
   const page = window.location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
