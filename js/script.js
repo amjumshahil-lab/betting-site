@@ -79,12 +79,6 @@ async function signOut() {
   window.location.href = 'index.html';
 }
 
-function clearWalletHistory() {
-  if (!confirm('Are you sure you want to clear all transaction history?')) return;
-  demoTx = [];
-  renderTransactions();
-}
-
 // ---------- Wallet / Balance ----------
 let balance = 0;
 
