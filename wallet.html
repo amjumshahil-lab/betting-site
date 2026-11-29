@@ -48,7 +48,10 @@
       <div class="tx-history">
         <div class="flex justify-between items-center mb-16">
           <h2 class="text-lg font-semibold">Recent transactions</h2>
-          <a href="#" class="text-xs font-medium text-muted opacity-60">View all</a>
+          <div class="flex items-center gap-10">
+            <button id="clearHistoryBtn" class="text-xs font-medium text-muted opacity-60 hover:opacity-100">Clear history</button>
+            <a href="#" class="text-xs font-medium text-muted opacity-60">View all</a>
+          </div>
         </div>
         <div class="tx-list" id="txList">
           <!-- transactions injected by JS -->
