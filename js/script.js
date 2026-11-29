@@ -48,7 +48,7 @@ function updateAuthUI() {
     const links = navActions.querySelectorAll('a.nav-btn');
     links.forEach(l => l.style.display = 'none');
   } else {
-    // Logged out: show Login with Google + Register with Google
+    // Logged out: Login + Register both go directly to Google OAuth
     const links = navActions.querySelectorAll('a.nav-btn');
     links.forEach(l => {
       l.style.display = '';
@@ -57,22 +57,6 @@ function updateAuthUI() {
         signInWithGoogle();
       };
     });
-
-    const googleLogin = document.createElement('button');
-    googleLogin.type = 'button';
-    googleLogin.className = 'nav-btn auth-btn';
-    googleLogin.textContent = 'Login with Google';
-    googleLogin.style.background = 'var(--surface-elev)';
-    googleLogin.style.color = 'var(--text)';
-    googleLogin.style.border = '1px solid var(--border)';
-    googleLogin.style.borderRadius = '8px';
-    googleLogin.style.padding = '8px 16px';
-    googleLogin.style.fontSize = '0.85rem';
-    googleLogin.style.fontWeight = '500';
-    googleLogin.style.marginLeft = '10px';
-    googleLogin.onclick = () => signInWithGoogle();
-
-    navActions.appendChild(googleLogin);
   }
 }
 
