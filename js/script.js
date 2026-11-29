@@ -114,30 +114,6 @@ async function updateBalance() {
   });
 }
 
-// ---------- Transactions (demo fallback) ----------
-const demoTx = [
-  { name: "Deposit", time: "2 hours ago", amount: 5000, type: "credit" },
-  { name: "Withdraw", time: "5 hours ago", amount: -1200, type: "debit" },
-  { name: "Deposit", time: "1 day ago", amount: 2000, type: "credit" },
-];
-
-function renderTransactions() {
-  const list = document.getElementById("txList");
-  if (!list) return;
-  list.innerHTML = demoTx.map((tx) => {
-    const sign = tx.type === "credit" ? "+" : "-";
-    return `
-      <div class="tx-item">
-        <div class="tx-meta">
-          <div class="tx-name">${tx.name}</div>
-          <div class="tx-time">${tx.time}</div>
-        </div>
-        <div class="tx-amount ${tx.type}">${sign}${fmt(Math.abs(tx.amount))}</div>
-      </div>
-    `;
-  }).join("");
-}
-
 // ---------- Require login ----------
 function requireLogin() {
   if (!currentUser) {
