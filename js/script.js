@@ -72,10 +72,17 @@ async function signInWithGoogle() {
 }
 
 async function signOut() {
+  if (!confirm('Are you sure you want to sign out?')) return;
   await supabase.auth.signOut();
   currentUser = null;
   updateAuthUI();
   window.location.href = 'index.html';
+}
+
+function clearWalletHistory() {
+  if (!confirm('Are you sure you want to clear all transaction history?')) return;
+  demoTx = [];
+  renderTransactions();
 }
 
 // ---------- Wallet / Balance ----------
