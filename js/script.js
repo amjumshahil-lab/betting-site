@@ -127,7 +127,6 @@ function requireLogin() {
 document.addEventListener("DOMContentLoaded", async () => {
   await initAuth();
   await updateBalance();
-  renderTransactions();
 
   // --- Add money ---
   const addModal = document.getElementById("addModal");
