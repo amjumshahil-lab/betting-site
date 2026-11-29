@@ -235,8 +235,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!error) {
           await updateBalance();
-          demoTx.unshift({ name: "Withdraw", time: "Just now", amount: amt, type: "debit" });
-          renderTransactions();
           wdForm.reset();
           closeWdModal();
         } else {
