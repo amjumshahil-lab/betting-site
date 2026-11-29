@@ -29,13 +29,14 @@ function updateAuthUI() {
     const userBtn = document.createElement('button');
     userBtn.type = 'button';
     userBtn.className = 'nav-btn auth-btn';
-    userBtn.textContent = currentUser.email || 'Account';
+    userBtn.textContent = currentUser.email ? currentUser.email + ' (Switch account)' : 'Account';
+    userBtn.title = 'Tap to sign out and switch account';
     userBtn.style.background = 'var(--surface-elev)';
     userBtn.style.color = 'var(--text)';
     userBtn.style.border = '1px solid var(--border)';
     userBtn.style.borderRadius = '8px';
     userBtn.style.padding = '8px 16px';
-    userBtn.style.fontSize = '0.9rem';
+    userBtn.style.fontSize = '0.85rem';
     userBtn.style.fontWeight = '500';
     userBtn.onclick = signOut;
 
