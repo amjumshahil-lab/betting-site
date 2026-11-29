@@ -1,23 +1,39 @@
 /* ========================================
-   COIN PREDICTION — Minimal theme
+   COIN PREDICTION — Trusting Theme
+   Professional, Secure, Blue-Based Palette
    ======================================== */
 
 :root {
-  /* Deep navy / minimal palette */
-  --bg: #0A0E17;
-  --surface: #141B2D;
-  --surface-elev: #1E293B;
-  --border: #252A3A;
-  --text: #FFFFFF;
-  --text-muted: #8892A6;
-  --text-dim: #64748B;
-  --accent: #6C5CE7;
-  --accent-hover: #A29BFE;
-  --secondary-accent: #00CEC9;
-  --up: #00CEC9;
-  --down: #FF6B6B;
-  --radius: 10px;
-  --transition: 0.2s ease;
+  /* Deep trusting navy palette */
+  --bg: #0B1120;
+  --surface: #12192E;
+  --surface-elev: #1A2338;
+  --border: #253048;
+  --border-light: #2E3A53;
+
+  /* Text */
+  --text: #E8EEF7;
+  --text-muted: #94A3B8;
+  --text-dim: #5A6A85;
+
+  /* Trust blue accent */
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-glow: rgba(59, 130, 246, 0.35);
+
+  /* Secondary trust tones */
+  --secondary-accent: #06B6D4;
+  --secondary-glow: rgba(6, 182, 212, 0.2);
+
+  /* Status colors */
+  --up: #10B981;
+  --down: #EF4444;
+  --warning: #F59E0B;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.25s ease;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -82,6 +98,7 @@ img {
 .justify-center {
   justify-content: center;
 }
+
 .gap-8 { gap: 8px; }
 .gap-12 { gap: 12px; }
 .gap-16 { gap: 16px; }
@@ -131,25 +148,27 @@ img {
 .block { display: block; }
 .hidden { display: none !important; }
 
-/* ---------- Card ---------- */
+/* ---------- Trust Card ---------- */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   position: relative;
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .card-pad {
   padding: 24px;
 }
 
-/* ---------- Head / Navbar ---------- */
+/* ---------- Header / Top Bar ---------- */
 .head {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--bg);
+  background: rgba(11, 17, 32, 0.92);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -181,23 +200,27 @@ img {
   font-size: 0.9rem;
   font-weight: 500;
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
   transition: all var(--transition);
+  border: 1px solid transparent;
 }
 
 .nav-btn:hover {
   color: var(--text);
   background: var(--surface-elev);
+  border-color: var(--border-light);
 }
 
 .nav-btn.primary {
   background: var(--accent);
   color: #fff;
+  border-color: var(--accent);
 }
 
 .nav-btn.primary:hover {
   background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 /* ---------- Coin list ---------- */
@@ -230,7 +253,7 @@ img {
 .coin-image {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--surface-elev);
   border: 1px solid var(--border);
   display: flex;
@@ -255,8 +278,9 @@ img {
 }
 
 .coin-card:hover {
-  border-color: var(--text-muted);
+  border-color: var(--accent);
   background: var(--surface-elev);
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.12);
 }
 
 .coin-header {
@@ -277,8 +301,9 @@ img {
   letter-spacing: 0.08em;
   padding: 3px 8px;
   border-radius: 4px;
-  background: var(--surface-elev);
-  color: var(--text-muted);
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(59, 130, 246, 0.25);
 }
 
 /* ---------- Bottom navigation ---------- */
@@ -289,7 +314,8 @@ img {
   bottom: 0;
   z-index: 60;
   height: 78px;
-  background: var(--bg);
+  background: rgba(11, 17, 32, 0.92);
+  backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
@@ -309,7 +335,7 @@ img {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   transition: all var(--transition);
   min-width: 70px;
 }
@@ -382,6 +408,10 @@ img {
   gap: 16px;
 }
 
+@media (max-width: 640px) {
+  .action-grid { grid-template-columns: 1fr; }
+}
+
 .action-btn {
   display: flex;
   flex-direction: column;
@@ -404,9 +434,10 @@ img {
 }
 
 .action-btn:hover {
-  border-color: var(--text-muted);
+  border-color: var(--accent);
   background: var(--surface-elev);
-  transform: translateY(-1px);
+  color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .action-btn.primary {
@@ -424,7 +455,8 @@ img {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(11, 17, 32, 0.6);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -448,6 +480,7 @@ img {
   transform: translateY(20px);
   opacity: 0;
   transition: all var(--transition);
+  box-shadow: var(--shadow);
 }
 
 .modal-overlay.open .modal {
@@ -479,16 +512,17 @@ img {
   width: 100%;
   background: var(--surface-elev);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   color: var(--text);
   font-size: 0.95rem;
-  transition: border var(--transition);
+  transition: all var(--transition);
 }
 
 .form-input:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
 .form-hint {
@@ -506,7 +540,7 @@ img {
 .btn {
   flex: 1;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 0.95rem;
   transition: all var(--transition);
@@ -515,10 +549,12 @@ img {
 .btn-primary {
   background: var(--accent);
   color: #fff;
+  border: 1px solid var(--accent);
 }
 
 .btn-primary:hover {
   background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .btn-outline {
@@ -527,8 +563,9 @@ img {
 }
 
 .btn-outline:hover {
-  border-color: var(--text-muted);
-  background: var(--surface-elev);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(59, 130, 246, 0.05);
 }
 
 .close-modal {
@@ -545,7 +582,7 @@ img {
 }
 
 .close-modal:hover {
-  color: var(--text);
+  color: var(--accent);
 }
 
 /* ---------- Transactions ---------- */
@@ -568,6 +605,11 @@ img {
   border: 1px solid var(--border);
   border-radius: 12px;
   font-size: 0.9rem;
+  transition: border-color var(--transition);
+}
+
+.tx-item:hover {
+  border-color: var(--border-light);
 }
 
 .tx-meta .tx-name {
@@ -666,22 +708,27 @@ img {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  border: 1px solid transparent;
 }
 .badge-secondary {
-  background: rgba(136, 146, 166, 0.15);
+  background: rgba(148, 163, 184, 0.15);
   color: var(--text-muted);
+  border-color: rgba(148, 163, 184, 0.25);
 }
 .badge-success {
-  background: rgba(0, 206, 201, 0.15);
-  color: var(--secondary-accent);
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--up);
+  border-color: rgba(16, 185, 129, 0.25);
 }
 .badge-danger {
-  background: rgba(255, 107, 107, 0.15);
+  background: rgba(239, 68, 68, 0.15);
   color: var(--down);
+  border-color: rgba(239, 68, 68, 0.25);
 }
 .badge-accent {
-  background: rgba(108, 92, 231, 0.15);
+  background: rgba(59, 130, 246, 0.15);
   color: var(--accent);
+  border-color: rgba(59, 130, 246, 0.25);
 }
 
 .btn-sm {
@@ -689,8 +736,57 @@ img {
   font-size: 0.8rem;
 }
 
+/* ---------- Admin Panel ---------- */
+.admin-section {
+  padding: 80px 0 120px;
+}
+
+.admin-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: all var(--transition);
+  cursor: pointer;
+  text-align: left;
+}
+
+.admin-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-elev);
+  transform: translateY(-2px);
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.1);
+}
+
+.admin-btn .arrow {
+  font-size: 1rem;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+
+.admin-btn:hover .arrow {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
+  .head > .container {
+    height: 100px;
+    padding: 0 16px;
+  }
   .wallet-hero { padding: 48px 0 32px; }
   .action-grid { grid-template-columns: 1fr; }
   .bottom-nav { padding: 0 16px; }
