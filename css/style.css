@@ -1,41 +1,55 @@
 /* ========================================
-   COIN PREDICTION — Trusting Theme
-   Professional, Secure, Blue-Based Palette
+   COIN PREDICTION — Light Trust Theme
+   Main color: White | Accent: Blue | Text: Black
+   Fully Responsive: Mobile + Desktop
    ======================================== */
 
 :root {
-  /* Deep trusting navy palette */
-  --bg: #0B1120;
-  --surface: #12192E;
-  --surface-elev: #1A2338;
-  --border: #253048;
-  --border-light: #2E3A53;
+  /* Main palette — White & Light */
+  --bg: #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-elev: #F1F5F9;
 
-  /* Text */
-  --text: #E8EEF7;
-  --text-muted: #94A3B8;
-  --text-dim: #5A6A85;
+  /* Borders */
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+  --border-focus: #3B82F6;
 
-  /* Trust blue accent */
-  --accent: #3B82F6;
-  --accent-hover: #60A5FA;
-  --accent-glow: rgba(59, 130, 246, 0.35);
+  /* Text — Black & Grays */
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --text-dim: #94A3B8;
+  --text-inverse: #FFFFFF;
 
-  /* Secondary trust tones */
-  --secondary-accent: #06B6D4;
-  --secondary-glow: rgba(6, 182, 212, 0.2);
+  /* Accent — Blue */
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-light: #EFF6FF;
+  --accent-glow: rgba(37, 99, 235, 0.15);
 
-  /* Status colors */
-  --up: #10B981;
-  --down: #EF4444;
-  --warning: #F59E0B;
+  /* Secondary */
+  --secondary-accent: #0891B2;
+  --secondary-light: #E0F2FE;
 
+  /* Status */
+  --up: #059669;
+  --up-light: #D1FAE5;
+  --down: #DC2626;
+  --down-light: #FEE2E2;
+  --warning: #D97706;
+  --warning-light: #FEF3C7;
+
+  /* Radius & spacing */
   --radius: 12px;
   --radius-sm: 8px;
-  --transition: 0.25s ease;
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --radius-lg: 16px;
+  --transition: 0.2s ease;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
 }
 
+/* ---------- Reset & Base ---------- */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -44,13 +58,13 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -77,27 +91,16 @@ img {
 
 /* ---------- Utilities ---------- */
 .container {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 20px;
 }
 
-.flex {
-  display: flex;
-}
-.flex-col {
-  display: flex;
-  flex-direction: column;
-}
-.items-center {
-  align-items: center;
-}
-.justify-between {
-  justify-content: space-between;
-}
-.justify-center {
-  justify-content: center;
-}
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
 
 .gap-8 { gap: 8px; }
 .gap-12 { gap: 12px; }
@@ -148,12 +151,11 @@ img {
 .block { display: block; }
 .hidden { display: none !important; }
 
-/* ---------- Trust Card ---------- */
+/* ---------- Cards ---------- */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  position: relative;
   overflow: hidden;
   box-shadow: var(--shadow);
 }
@@ -162,28 +164,30 @@ img {
   padding: 24px;
 }
 
-/* ---------- Header / Top Bar ---------- */
+/* ---------- Header ---------- */
 .head {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(11, 17, 32, 0.92);
-  backdrop-filter: blur(12px);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
 .head > .container {
-  height: 144px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .brand {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .brand .accent {
@@ -193,7 +197,7 @@ img {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .nav-btn {
@@ -209,21 +213,19 @@ img {
 .nav-btn:hover {
   color: var(--text);
   background: var(--surface-elev);
-  border-color: var(--border-light);
 }
 
 .nav-btn.primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--text-inverse);
   border-color: var(--accent);
 }
 
 .nav-btn.primary:hover {
   background: var(--accent-hover);
-  border-color: var(--accent-hover);
 }
 
-/* ---------- Coin list ---------- */
+/* ---------- Coin List (Home) ---------- */
 .coins-section {
   padding: 40px 0 80px;
 }
@@ -234,7 +236,7 @@ img {
   letter-spacing: 0.12em;
   color: var(--text-muted);
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .section-title {
@@ -279,8 +281,8 @@ img {
 
 .coin-card:hover {
   border-color: var(--accent);
-  background: var(--surface-elev);
-  box-shadow: 0 0 24px rgba(59, 130, 246, 0.12);
+  background: var(--accent-light);
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.1);
 }
 
 .coin-header {
@@ -301,26 +303,26 @@ img {
   letter-spacing: 0.08em;
   padding: 3px 8px;
   border-radius: 4px;
-  background: rgba(59, 130, 246, 0.15);
+  background: var(--accent-light);
   color: var(--accent);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  border: 1px solid rgba(37, 99, 235, 0.2);
 }
 
-/* ---------- Bottom navigation ---------- */
+/* ---------- Bottom Navigation ---------- */
 .bottom-nav {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 60;
-  height: 78px;
-  background: rgba(11, 17, 32, 0.92);
-  backdrop-filter: blur(12px);
+  height: 72px;
+  background: var(--surface);
   border-top: 1px solid var(--border);
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   align-items: center;
-  padding: 0 24px;
+  padding: 0 12px;
+  box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.06);
 }
 
 .nav-item {
@@ -328,16 +330,16 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--text-dim);
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 10px;
+  padding: 8px;
   border-radius: var(--radius-sm);
   transition: all var(--transition);
-  min-width: 70px;
+  min-width: 64px;
 }
 
 .nav-item .icon {
@@ -358,7 +360,7 @@ img {
   fill: var(--accent);
 }
 
-/* ---------- Wallet page ---------- */
+/* ---------- Wallet Page ---------- */
 .wallet-hero {
   padding: 60px 0 40px;
 }
@@ -409,7 +411,9 @@ img {
 }
 
 @media (max-width: 640px) {
-  .action-grid { grid-template-columns: 1fr; }
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .action-btn {
@@ -417,7 +421,7 @@ img {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 22px 16px;
+  padding: 20px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -435,7 +439,7 @@ img {
 
 .action-btn:hover {
   border-color: var(--accent);
-  background: var(--surface-elev);
+  background: var(--accent-light);
   color: var(--accent);
   transform: translateY(-2px);
 }
@@ -447,7 +451,7 @@ img {
 
 .action-btn.primary:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--text-inverse);
 }
 
 /* ---------- Modal ---------- */
@@ -455,7 +459,7 @@ img {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(11, 17, 32, 0.6);
+  background: rgba(15, 23, 42, 0.4);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -475,12 +479,12 @@ img {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   width: 90%;
-  max-width: 420px;
+  max-width: 440px;
   padding: 32px 28px;
   transform: translateY(20px);
   opacity: 0;
   transition: all var(--transition);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 .modal-overlay.open .modal {
@@ -522,7 +526,7 @@ img {
 .form-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .form-hint {
@@ -548,7 +552,7 @@ img {
 
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--text-inverse);
   border: 1px solid var(--accent);
 }
 
@@ -565,7 +569,7 @@ img {
 .btn-outline:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(59, 130, 246, 0.05);
+  background: var(--accent-light);
 }
 
 .close-modal {
@@ -616,6 +620,7 @@ img {
   font-weight: 500;
   margin-bottom: 2px;
 }
+
 .tx-meta .tx-time {
   font-size: 0.75rem;
   color: var(--text-dim);
@@ -629,7 +634,7 @@ img {
 .tx-amount.credit { color: var(--up); }
 .tx-amount.debit { color: var(--down); }
 
-/* ---------- About page ---------- */
+/* ---------- About Page ---------- */
 .about-section {
   padding: 60px 0 100px;
 }
@@ -667,33 +672,24 @@ img {
   margin: 32px 0;
 }
 
-/* ---------- Admin utilities ---------- */
-.overflow-x-auto {
-  overflow-x: auto;
-}
-.w-full {
-  width: 100%;
-}
-.pb-12 {
-  padding-bottom: 12px;
-}
-.py-16 {
-  padding-top: 16px;
-  padding-bottom: 16px;
-}
-.border-b {
-  border-bottom: 1px solid var(--border);
-}
+/* ---------- Admin Utilities ---------- */
+.overflow-x-auto { overflow-x: auto; }
+.w-full { width: 100%; }
+.pb-12 { padding-bottom: 12px; }
+.py-16 { padding-top: 16px; padding-bottom: 16px; }
+.border-b { border-bottom: 1px solid var(--border); }
 
 .admin-table {
   width: 100%;
   border-collapse: collapse;
 }
+
 .admin-table th {
   font-weight: 600;
   text-align: left;
   color: var(--text-muted);
 }
+
 .admin-table td {
   color: var(--text);
 }
@@ -710,25 +706,29 @@ img {
   text-transform: uppercase;
   border: 1px solid transparent;
 }
+
 .badge-secondary {
-  background: rgba(148, 163, 184, 0.15);
+  background: rgba(100, 116, 139, 0.15);
   color: var(--text-muted);
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: rgba(100, 116, 139, 0.25);
 }
+
 .badge-success {
-  background: rgba(16, 185, 129, 0.15);
+  background: var(--up-light);
   color: var(--up);
-  border-color: rgba(16, 185, 129, 0.25);
+  border-color: rgba(5, 150, 105, 0.25);
 }
+
 .badge-danger {
-  background: rgba(239, 68, 68, 0.15);
+  background: var(--down-light);
   color: var(--down);
-  border-color: rgba(239, 68, 68, 0.25);
+  border-color: rgba(220, 38, 38, 0.25);
 }
+
 .badge-accent {
-  background: rgba(59, 130, 246, 0.15);
+  background: var(--accent-light);
   color: var(--accent);
-  border-color: rgba(59, 130, 246, 0.25);
+  border-color: rgba(37, 99, 235, 0.25);
 }
 
 .btn-sm {
@@ -751,7 +751,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 32px;
+  padding: 20px 28px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -765,9 +765,8 @@ img {
 
 .admin-btn:hover {
   border-color: var(--accent);
-  background: var(--surface-elev);
+  background: var(--accent-light);
   transform: translateY(-2px);
-  box-shadow: 0 0 24px rgba(59, 130, 246, 0.1);
 }
 
 .admin-btn .arrow {
@@ -781,16 +780,221 @@ img {
   transform: translateX(4px);
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 640px) {
-  .head > .container {
-    height: 100px;
+/* ========================================
+   RESPONSIVE — Mobile & Desktop
+   ======================================== */
+
+/* Tablet & below */
+@media (max-width: 768px) {
+  .container {
     padding: 0 16px;
   }
-  .wallet-hero { padding: 48px 0 32px; }
-  .action-grid { grid-template-columns: 1fr; }
-  .bottom-nav { padding: 0 16px; }
-  .container { padding: 0 16px; }
-  .nav-actions { gap: 10px; }
-  .nav-btn { font-size: 0.8rem; padding: 6px 12px; }
+
+  .head > .container {
+    height: 64px;
+    padding: 0 16px;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-btn {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+
+  .coins-section {
+    padding: 32px 0 60px;
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+  }
+
+  .wallet-hero {
+    padding: 48px 0 32px;
+  }
+
+  .wallet-title {
+    font-size: 1.5rem;
+  }
+
+  .admin-section {
+    padding: 40px 0 80px;
+  }
+
+  .admin-btn {
+    font-size: 1rem;
+    padding: 16px 20px;
+  }
+
+  .bottom-nav {
+    height: 68px;
+    padding: 0 12px;
+  }
+
+  .nav-item {
+    min-width: 60px;
+    padding: 6px;
+    font-size: 0.6rem;
+  }
+
+  .nav-item .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .trading-header,
+  .about-grid,
+  .action-grid {
+    gap: 16px;
+  }
+
+  .modal {
+    width: 92%;
+    margin: 0 12px;
+    padding: 24px 20px;
+  }
+}
+
+/* Mobile — Small screens */
+@media (max-width: 480px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .head > .container {
+    height: 60px;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .brand .accent {
+    font-size: 1rem;
+  }
+
+  .nav-actions {
+    display: none; /* Hide on very small mobile to save space; bottom nav handles navigation */
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    margin-bottom: 8px;
+  }
+
+  .coin-card {
+    padding: 12px;
+  }
+
+  .coin-image {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+  }
+
+  .coin-name {
+    font-size: 0.95rem;
+  }
+
+  .wallet-hero {
+    padding: 40px 0 24px;
+  }
+
+  .balance-value {
+    font-size: 2rem;
+  }
+
+  .action-btn {
+    padding: 16px 14px;
+    font-size: 0.85rem;
+  }
+
+  .about-section {
+    padding: 40px 0 80px;
+  }
+
+  .about-card {
+    padding: 24px;
+  }
+
+  .tx-item {
+    padding: 12px 16px;
+    font-size: 0.85rem;
+  }
+
+  .modal {
+    width: 94%;
+    padding: 20px 16px;
+  }
+
+  .btn {
+    font-size: 0.9rem;
+    padding: 10px 14px;
+  }
+
+  .bottom-nav {
+    height: 64px;
+  }
+}
+
+/* Desktop — Larger screens */
+@media (min-width: 769px) {
+  .coin-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+
+  .about-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .bottom-nav {
+    display: none; /* On desktop, rely on header nav; keep bottom nav hidden */
+  }
+
+  .nav-actions {
+    display: flex;
+  }
+}
+
+/* Extra large desktop */
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1100px;
+  }
+
+  .head > .container {
+    height: 80px;
+  }
+}
+
+/* ---------- Focus states for accessibility ---------- */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+.nav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduce motion for accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
