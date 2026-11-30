@@ -33,96 +33,28 @@
 
       <div class="coin-grid">
         <article class="coin-card" data-coin="META COIN" data-symbol="META" data-price="109245.50" data-change="+2.4%">
-          <div class="coin-logo">
-            <img src="assets/meta_20261129_172821_0000.png" alt="META" />
-          </div>
-          <div class="coin-details">
-            <span class="coin-tag">META</span>
-            <span class="coin-name">META COIN</span>
-          </div>
+          <a href="coin-detail.html?coin=META">
+            <div class="coin-logo">
+              <img src="assets/meta_20261129_172821_0000.png" alt="META" />
+            </div>
+            <div class="coin-details">
+              <span class="coin-tag">META</span>
+              <span class="coin-name">META COIN</span>
+            </div>
+          </a>
         </article>
 
         <article class="coin-card" data-coin="ALPHA COIN" data-symbol="ALPHA" data-price="3412.80" data-change="-0.8%">
-          <div class="coin-logo">
-            <img src="assets/alfa_20261129_173758_0000.png" alt="ALPHA" />
-          </div>
-          <div class="coin-details">
-            <span class="coin-tag">ALPHA</span>
-            <span class="coin-name">ALPHA COIN</span>
-          </div>
+          <a href="coin-detail.html?coin=ALPHA">
+            <div class="coin-logo">
+              <img src="assets/alfa_20261129_173758_0000.png" alt="ALPHA" />
+            </div>
+            <div class="coin-details">
+              <span class="coin-tag">ALPHA</span>
+              <span class="coin-name">ALPHA COIN</span>
+            </div>
+          </a>
         </article>
-      </div>
-
-      <!-- Coin Detail Interface -->
-      <div class="coin-detail-section">
-        <div class="coin-detail-header">
-          <div class="coin-detail-title">
-            <span class="coin-tag">META</span>
-            <h2 class="text-2xl font-bold">META COIN</h2>
-            <span class="price-display-inline" data-price="109245.50">$109,245.50</span>
-          </div>
-          <span class="price-change up" data-change="+2.4%">▲ +2.4%</span>
-        </div>
-
-        <div class="chart-card card">
-          <div class="card-pad">
-            <div class="chart-placeholder" style="height:300px;">
-              <div class="chart-label">Chart area — META COIN</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="trading-panel">
-          <div class="order-card card">
-            <div class="card-pad">
-              <h3>Place Bet</h3>
-              <div class="order-inputs">
-                <div class="input-group input-with-btn">
-                  <label class="input-label">Bet Amount (USDT)</label>
-                  <input type="number" class="input-field" id="betAmount" placeholder="0.00" />
-                  <button class="max-btn" id="maxBetBtn">Max</button>
-                </div>
-                <div class="input-group">
-                  <label class="input-label">Odds</label>
-                  <input type="text" class="input-field" value="1.95" readonly />
-                </div>
-                <div class="input-group">
-                  <label class="input-label">Potential Payout</label>
-                  <input type="text" class="input-field" id="potentialPayout" readonly placeholder="Calculating..." />
-                </div>
-              </div>
-              <div class="trade-actions">
-                <button class="btn-buy" id="btnBetBuy">Buy / Win</button>
-                <button class="btn-sell" id="btnBetSell">Sell / Lose</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="order-book-card card">
-            <div class="card-pad">
-              <div class="section-title">
-                <span>Recent Bets</span>
-              </div>
-              <div class="order-book">
-                <div class="order-row bid">
-                  <span class="order-price">$109,244.00</span>
-                  <span class="order-amount">0.0521</span>
-                  <span class="order-total">+$54.09</span>
-                </div>
-                <div class="order-row ask">
-                  <span class="order-price">$109,247.00</span>
-                  <span class="order-amount">0.0312</span>
-                  <span class="order-total">+$34.11</span>
-                </div>
-                <div class="order-row bid">
-                  <span class="order-price">$109,242.50</span>
-                  <span class="order-amount">0.0120</span>
-                  <span class="order-total">+$12.87</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </section>
