@@ -837,6 +837,17 @@ img {
   color: var(--text);
 }
 
+.price-change.up { color: var(--up); }
+.price-change.down { color: var(--down); }
+
+.chart-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
 .chart-card {
   margin-bottom: 24px;
 }
