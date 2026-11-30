@@ -246,6 +246,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  // ---------- Coin tap → open coin detail ----------
+  const coinCards = document.querySelectorAll('.coin-card');
+  const coinDetailSection = document.getElementById('coinDetailSection');
+  const closeCoinDetail = document.getElementById('closeCoinDetail');
+
+  coinCards.forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return; // let the link handle navigation
+      const coinName = card.getAttribute('data-coin');
+      const symbol = card.getAttribute('data-symbol');
+      const price = card.getAttribute('data-price');
+      const change = card.getAttribute('data-change');
+      openCoinDetail(coinName, symbol, price, change);
+    });
+  });
+
+  function openCoinDetail(name, symbol, price, change) {
+    const title = document.querySelector('#coinDetailSection .coin-detail-name');
+    const symbolEl = document.querySelector('#coinDetailSection .coin-detail-symbol');
+    const detail = document.getElementById('coinDetailSection');
+    if (title) title.textContent = name;
+    if (symbolEl) symbolEl.textContent = symbol;
+    if (detail) detail.classList.remove('hidden');
+  }
+
+  if (closeCoinDetail) {
+    closeCoinDetail.addEventListener('click', () => {
+      coinDetailSection.classList.add('hidden');
+    });
+  }
+
+  // Close on outside click
+  coinDetailSection?.addEventListener('click', (e) => {
+    if (e.target === coinDetailSection) {
+      coinDetailSection.classList.add('hidden');
+    }
+  });
+
   // Highlight active bottom nav based on current page
   const page = window.location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
