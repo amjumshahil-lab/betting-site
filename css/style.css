@@ -982,23 +982,35 @@ img {
 .order-row.bid .order-total { color: var(--up); }
 .order-row.ask .order-total { color: var(--down); }
 
-/* ---------- Coin Detail Interface (index.html) ---------- */
-.coin-detail-section {
-  padding: 32px 0;
-  min-height: calc(100vh - 72px - 72px);
+/* ---------- Coin Detail Full-Screen Overlay (acts like new page) ---------- */
+.coin-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.coin-detail-overlay.hidden {
+  display: none;
+}
+
+.coin-detail-page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.coin-detail-section.hidden {
-  display: none;
 }
 
 .close-coin-detail {
   position: absolute;
   top: 16px;
   right: 16px;
+  z-index: 210;
   color: var(--text-dim);
   width: 24px;
   height: 24px;
