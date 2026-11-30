@@ -982,13 +982,34 @@ img {
 .order-row.bid .order-total { color: var(--up); }
 .order-row.ask .order-total { color: var(--down); }
 
-/* ---------- Coin Detail Page ---------- */
-.coin-detail-page {
+/* ---------- Coin Detail Interface (index.html) ---------- */
+.coin-detail-section {
   padding: 32px 0;
   min-height: calc(100vh - 72px - 72px);
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+.coin-detail-section.hidden {
+  display: none;
+}
+
+.close-coin-detail {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--text-dim);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition);
+}
+
+.close-coin-detail:hover {
+  color: var(--accent);
 }
 
 .coin-detail-page-header {
