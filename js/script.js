@@ -246,14 +246,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // ---------- Coin tap → open coin detail ----------
+  // ---------- Coin tap → open full-screen detail ----------
   const coinCards = document.querySelectorAll('.coin-card');
-  const coinDetailSection = document.getElementById('coinDetailSection');
+  const coinDetailOverlay = document.getElementById('coinDetailOverlay');
   const closeCoinDetail = document.getElementById('closeCoinDetail');
 
   coinCards.forEach((card) => {
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return; // let the link handle navigation
+    card.addEventListener('click', () => {
       const coinName = card.getAttribute('data-coin');
       const symbol = card.getAttribute('data-symbol');
       const price = card.getAttribute('data-price');
@@ -263,9 +262,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   function openCoinDetail(name, symbol, price, change) {
-    const title = document.querySelector('#coinDetailSection .coin-detail-name');
-    const symbolEl = document.querySelector('#coinDetailSection .coin-detail-symbol');
-    const detail = document.getElementById('coinDetailSection');
+    const title = document.querySelector('#coinDetailOverlay .coin-detail-name');
+    const symbolEl = document.querySelector('#coinDetailOverlay .coin-detail-symbol');
+    const detail = document.getElementById('coinDetailOverlay');
     if (title) title.textContent = name;
     if (symbolEl) symbolEl.textContent = symbol;
     if (detail) detail.classList.remove('hidden');
@@ -273,14 +272,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (closeCoinDetail) {
     closeCoinDetail.addEventListener('click', () => {
-      coinDetailSection.classList.add('hidden');
+      coinDetailOverlay.classList.add('hidden');
     });
   }
 
-  // Close on outside click
-  coinDetailSection?.addEventListener('click', (e) => {
-    if (e.target === coinDetailSection) {
-      coinDetailSection.classList.add('hidden');
+  // Close on outside click (only on overlay background)
+  coinDetailOverlay?.addEventListener('click', (e) => {
+    if (e.target === coinDetailOverlay) {
+      coinDetailOverlay.classList.add('hidden');
     }
   });
 
