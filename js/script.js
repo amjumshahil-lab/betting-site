@@ -246,6 +246,78 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  // ---------- Coin tap → open coin detail ----------
+  const coinCards = document.querySelectorAll('.coin-card');
+  coinCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const coinName = card.getAttribute('data-coin');
+      const symbol = card.getAttribute('data-symbol');
+      const price = card.getAttribute('data-price');
+      const change = card.getAttribute('data-change');
+      openCoinDetail(coinName, symbol, price, change);
+    });
+  });
+
+  function openCoinDetail(name, symbol, price, change) {
+    const title = document.querySelector('.coin-detail-title .text-2xl');
+    const priceEl = document.querySelector('.price-display-inline');
+    const changeEl = document.querySelector('.coin-detail-header .price-change');
+    if (title) title.textContent = name;
+    if (priceEl) priceEl.textContent = '$' + Number(price).toLocaleString('en-US');
+    if (changeEl) changeEl.textContent = change;
+    // scroll to coin detail
+    const detail = document.querySelector('.coin-detail-section');
+    if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---------- Coin detail: max bet ----------
+  const maxBetBtn = document.getElementById('maxBetBtn');
+  const betAmount = document.getElementById('betAmount');
+  const potentialPayout = document.getElementById('potentialPayout');
+  const btnBetBuy = document.getElementById('btnBetBuy');
+  const btnBetSell = document.getElementById('btnBetSell');
+
+  if (maxBetBtn && betAmount) {
+    maxBetBtn.addEventListener('click', () => {
+      const coinCard = document.querySelector('.coin-card[data-coin]');
+      const price = coinCard ? Number(coinCard.getAttribute('data-price')) : 109245.50;
+      betAmount.value = '100';
+      const payout = 100 * (price * 0.95);
+      if (potentialPayout) potentialPayout.textContent = '$' + payout.toFixed(2);
+    });
+  }
+
+  if (betAmount && potentialPayout) {
+    betAmount.addEventListener('input', () => {
+      const coinCard = document.querySelector('.coin-card[data-coin]');
+      const price = coinCard ? Number(coinCard.getAttribute('data-price')) : 109245.50;
+      const amount = Number(betAmount.value) || 0;
+      const payout = amount * (price * 0.95);
+      potentialPayout.textContent = '$' + payout.toFixed(2);
+    });
+  }
+
+  // ---------- Coin detail: bet actions ----------
+  if (btnBetBuy) {
+    btnBetBuy.addEventListener('click', () => {
+      const betAmt = document.getElementById('betAmount');
+      const amt = Number(betAmt ? betAmt.value : 0) || 0;
+      if (amt > 0) {
+        alert(`Bet placed: ${amt} USDT on META COIN at odds 1.95`);
+      }
+    });
+  }
+
+  if (btnBetSell) {
+    btnBetSell.addEventListener('click', () => {
+      const betAmt = document.getElementById('betAmount');
+      const amt = Number(betAmt ? betAmt.value : 0) || 0;
+      if (amt > 0) {
+        alert(`Bet placed: ${amt} USDT on META COIN at odds 1.95`);
+      }
+    });
+  }
+
   // Highlight active bottom nav based on current page
   const page = window.location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
