@@ -812,6 +812,153 @@ img {
   transform: translateX(4px);
 }
 
+/* ---------- Coin Detail Interface ---------- */
+.coin-detail-section {
+  padding: 24px 0 40px;
+}
+
+.coin-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.coin-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.price-display-inline {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--text);
+}
+
+.chart-card {
+  margin-bottom: 24px;
+}
+
+.trading-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .trading-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.order-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+}
+
+.order-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.input-field {
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.input-with-btn {
+  position: relative;
+}
+
+.max-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--accent);
+  padding: 4px 8px;
+}
+
+.trade-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.btn-buy, .btn-sell {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: uppercase;
+  transition: all var(--transition);
+}
+
+.btn-buy {
+  background: linear-gradient(135deg, var(--accent), #1D4ED8);
+  color: #fff;
+}
+
+.btn-sell {
+  background: linear-gradient(135deg, #DC2626, #B91C1C);
+  color: #fff;
+}
+
+.order-book-card {
+  margin-bottom: 0;
+}
+
+.order-book {
+  display: flex;
+  flex-direction: column;
+}
+
+.order-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.order-row:last-child {
+  border-bottom: none;
+}
+
+.order-row .order-price { color: var(--text); }
+.order-row .order-amount { color: var(--text-muted); text-align: center; }
+.order-row .order-total { color: var(--text-muted); text-align: right; }
+.order-row.bid .order-total { color: var(--up); }
+.order-row.ask .order-total { color: var(--down); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
   .head > .container {
