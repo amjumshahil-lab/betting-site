@@ -85,7 +85,13 @@
           </div>
           <span id="detailSymbol" class="coin-detail-symbol">META</span>
         </div>
-        <h1 id="detailName" class="coin-detail-name">COIN NAME</h1>
+        <div class="coin-detail-heading">
+          <h1 id="detailName" class="coin-detail-name">COIN NAME</h1>
+          <div class="coin-detail-price">
+            <span id="detailPrice" class="price-display-inline">\u2014</span>
+            <span id="detailChange" class="price-change">\u2014</span>
+          </div>
+        </div>
       </div>
 
       <div class="coin-detail-chart-card card">
@@ -102,9 +108,9 @@
         </div>
 
         <div class="direction-buttons">
-          <button id="btnDown" class="dir-btn dir-down">down</button>
-          <button id="btnStable" class="dir-btn dir-stable">stable</button>
-          <button id="btnUp" class="dir-btn dir-up">up</button>
+          <button id="btnDown" class="dir-btn dir-down" data-direction="down">down</button>
+          <button id="btnStable" class="dir-btn dir-stable" data-direction="stable">stable</button>
+          <button id="btnUp" class="dir-btn dir-up" data-direction="up">up</button>
         </div>
       </div>
     </div>
