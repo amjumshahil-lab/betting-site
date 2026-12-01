@@ -284,9 +284,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // ---------- Admin: Manage Users Overlay ----------
-  const page = window.location.pathname.split("/").pop() || "index.html";
+  const currentPath = window.location.pathname;
+  const isAdminPage = currentPath.includes('admin.html') || currentPath.endsWith('/admin') || currentPath === '/admin';
 
-  if (page === 'admin.html') {
+  if (isAdminPage) {
     const manageUsersBtn = document.querySelector('.admin-btn');
     const manageUsersOverlay = document.getElementById('manageUsersOverlay');
     const closeManageUsersOverlay = document.getElementById('closeManageUsersOverlay');
@@ -340,9 +341,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           </div>
           <div class="user-balance">₹${user.balance.toLocaleString('en-IN', {minimumFractionDigits:2})}</div>
           <div class="user-actions">
-            <button class="gear-btn" data-email="${user.email}" title="Options">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1 2 2 0 0 1 2-2 2 2 0 0 1 2 2h.09a1.65 1.65 0 0 0 1.51 1l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1 .33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51l.06.06a2 2 0 0 1-.02 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1-1.49l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 .33 1.82z"></path></svg>
-            </button>
+            <button class="gear-btn" data-email="${user.email}">⚙</button>
           </div>
         </div>
       `).join('');
@@ -360,9 +359,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           selectedUserEmail = user.email;
           selectedUserCurrentBalance = user.balance;
 
-          // Position dropdown near button
-          const dropdown = document.getElementById('gearDropdown');
-          if (dropdown) dropdown.remove();
+          // Remove existing dropdown
+          const existing = document.getElementById('gearDropdown');
+          if (existing) existing.remove();
 
           const gearDropdown = document.createElement('div');
           gearDropdown.id = 'gearDropdown';
@@ -372,9 +371,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div class="gear-dropdown-item" data-action="addmoney">Add money</div>
           `;
 
-          // Position below button
           const rect = btn.getBoundingClientRect();
-          gearDropdown.style.left = (rect.right - gearDropdown.offsetWidth) + 'px';
+          gearDropdown.style.left = (rect.right - 140) + 'px';
           gearDropdown.style.top = (rect.bottom + 8) + 'px';
 
           document.body.appendChild(gearDropdown);
@@ -385,14 +383,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               const action = item.getAttribute('data-action');
               gearDropdown.remove();
               if (action === 'wallet') {
-                alert(`View wallet for ${user.name} (${user.email}): ₹${user.balance.toLocaleString('en-IN')} balance`);
+                alert(`Wallet: ${user.name} (${user.email})\\nBalance: ₹${user.balance.toLocaleString('en-IN', {minimumFractionDigits:2})}`);
               } else if (action === 'addmoney') {
                 openAddMoneyToUser(user);
               }
             });
           });
 
-          // Close dropdown on outside click
           setTimeout(() => {
             document.addEventListener('click', function closeDropdown(e) {
               if (!gearDropdown.contains(e.target)) {
@@ -405,7 +402,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     }
 
-    // Add money to user modal
     const addMoneyOverlay = document.getElementById('addMoneyToUserOverlay');
     const addMoneyUserName = document.getElementById('addMoneyUserName');
     const addMoneyAmount = document.getElementById('addMoneyAmount');
@@ -434,7 +430,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!isNaN(amt) && amt > 0) {
           const newBal = selectedUserCurrentBalance + amt;
           selectedUserCurrentBalance = newBal;
-          // Update demoUsers array
           const user = demoUsers.find(u => u.email === selectedUserEmail);
           if (user) user.balance = newBal;
           alert('₹' + amt.toLocaleString('en-IN') + ' added to ' + selectedUserEmail + '. New balance: ₹' + newBal.toLocaleString('en-IN', {minimumFractionDigits:2}));
