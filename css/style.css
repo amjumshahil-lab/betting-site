@@ -1257,6 +1257,7 @@ img {
   align-items: center;
   background: var(--surface);
   transition: background var(--transition);
+  position: relative;
 }
 
 .user-row:last-child {
