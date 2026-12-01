@@ -1191,7 +1191,7 @@ img {
 .manage-users-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 9999;
   background: var(--bg);
   display: flex;
   flex-direction: column;
@@ -1199,7 +1199,7 @@ img {
 }
 
 .manage-users-overlay.hidden {
-  display: none;
+  display: none !important;
 }
 
 .manage-users-page {
