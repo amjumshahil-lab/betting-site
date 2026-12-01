@@ -1143,6 +1143,50 @@ img {
   color: #fff;
 }
 
+/* ---------- Admin Panel ---------- */
+.admin-section {
+  padding: 80px 0 120px;
+}
+
+.admin-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: all var(--transition);
+  cursor: pointer;
+  text-align: left;
+}
+
+.admin-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  transform: translateY(-2px);
+}
+
+.admin-btn .arrow {
+  font-size: 1rem;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+
+.admin-btn:hover .arrow {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
   .head > .container {
