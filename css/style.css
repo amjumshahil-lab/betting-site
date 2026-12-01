@@ -1072,6 +1072,29 @@ img {
   margin: 0;
 }
 
+.coin-detail-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.coin-detail-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.coin-detail-price .price-display-inline {
+  font-size: 1.125rem;
+}
+
+.coin-detail-price .price-change {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .coin-detail-chart-card {
   margin-bottom: 0;
 }
