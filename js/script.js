@@ -283,8 +283,225 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Highlight active bottom nav based on current page
+  // ---------- Admin: Manage Users Overlay ----------
   const page = window.location.pathname.split("/").pop() || "index.html";
+
+  if (page === 'admin.html') {
+    const manageUsersBtn = document.querySelector('.admin-btn');
+    const manageUsersOverlay = document.getElementById('manageUsersOverlay');
+    const closeManageUsersOverlay = document.getElementById('closeManageUsersOverlay');
+    const usersListItems = document.getElementById('usersListItems');
+    const totalUsersCount = document.getElementById('totalUsersCount');
+
+    // Demo users data (registered Google accounts)
+    const demoUsers = [
+      { name: 'Rahul Sharma', email: 'rahul.sharma@gmail.com', avatar: 'RS', balance: 12500.00 },
+      { name: 'Priya Patel', email: 'priya.patel@gmail.com', avatar: 'PP', balance: 5400.50 },
+      { name: 'Amit Singh', email: 'amit.singh@gmail.com', avatar: 'AS', balance: 8900.00 },
+      { name: 'Neha Gupta', email: 'neha.gupta@gmail.com', avatar: 'NG', balance: 2300.75 },
+      { name: 'Vikram Rao', email: 'vikram.rao@gmail.com', avatar: 'VR', balance: 15600.00 },
+      { name: 'Sanya Mehta', email: 'sanya.mehta@gmail.com', avatar: 'SM', balance: 3200.00 },
+      { name: 'Karan Verma', email: 'karan.verma@gmail.com', avatar: 'KV', balance: 7800.00 },
+      { name: 'Pooja Nair', email: 'pooja.nair@gmail.com', avatar: 'PN', balance: 4100.25 },
+    ];
+
+    let selectedUserEmail = '';
+    let selectedUserCurrentBalance = 0;
+
+    if (manageUsersBtn && manageUsersOverlay) {
+      manageUsersBtn.addEventListener('click', () => {
+        renderUsersList();
+        manageUsersOverlay.classList.remove('hidden');
+      });
+    }
+
+    if (closeManageUsersOverlay && manageUsersOverlay) {
+      closeManageUsersOverlay.addEventListener('click', () => {
+        manageUsersOverlay.classList.add('hidden');
+        document.getElementById('addMoneyToUserOverlay')?.classList.add('hidden');
+      });
+    }
+
+    manageUsersOverlay?.addEventListener('click', (e) => {
+      if (e.target === manageUsersOverlay) {
+        manageUsersOverlay.classList.add('hidden');
+        document.getElementById('addMoneyToUserOverlay')?.classList.add('hidden');
+      }
+    });
+
+    function renderUsersList() {
+      if (!usersListItems) return;
+      usersListItems.innerHTML = demoUsers.map((user) => `
+        <div class="user-row" data-email="${user.email}">
+          <div class="user-avatar">${user.avatar}</div>
+          <div class="user-info">
+            <div class="user-name">${user.name}</div>
+            <div class="user-email">${user.email}</div>
+          </div>
+          <div class="user-balance">₹${user.balance.toLocaleString('en-IN', {minimumFractionDigits:2})}</div>
+          <div class="user-actions">
+            <button class="gear-btn" data-email="${user.email}" title="Options">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1 2 2 0 0 1 2-2 2 2 0 0 1 2 2h.09a1.65 1.65 0 0 0 1.51 1l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1 .33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51l.06.06a2 2 0 0 1-.02 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1-1.49l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 .33 1.82z"></path></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      if (totalUsersCount) totalUsersCount.textContent = demoUsers.length;
+
+      // Gear button click handlers
+      document.querySelectorAll('.gear-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const email = btn.getAttribute('data-email');
+          const user = demoUsers.find(u => u.email === email);
+          if (!user) return;
+
+          selectedUserEmail = user.email;
+          selectedUserCurrentBalance = user.balance;
+
+          // Position dropdown near button
+          const dropdown = document.getElementById('gearDropdown');
+          if (dropdown) dropdown.remove();
+
+          const gearDropdown = document.createElement('div');
+          gearDropdown.id = 'gearDropdown';
+          gearDropdown.className = 'gear-dropdown';
+          gearDropdown.innerHTML = `
+            <div class="gear-dropdown-item" data-action="wallet">Wallet</div>
+            <div class="gear-dropdown-item" data-action="addmoney">Add money</div>
+          `;
+
+          // Position below button
+          const rect = btn.getBoundingClientRect();
+          gearDropdown.style.left = (rect.right - gearDropdown.offsetWidth) + 'px';
+          gearDropdown.style.top = (rect.bottom + 8) + 'px';
+
+          document.body.appendChild(gearDropdown);
+
+          gearDropdown.querySelectorAll('.gear-dropdown-item').forEach((item) => {
+            item.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const action = item.getAttribute('data-action');
+              gearDropdown.remove();
+              if (action === 'wallet') {
+                alert(`View wallet for ${user.name} (${user.email}): ₹${user.balance.toLocaleString('en-IN')} balance`);
+              } else if (action === 'addmoney') {
+                openAddMoneyToUser(user);
+              }
+            });
+          });
+
+          // Close dropdown on outside click
+          setTimeout(() => {
+            document.addEventListener('click', function closeDropdown(e) {
+              if (!gearDropdown.contains(e.target)) {
+                gearDropdown.remove();
+                document.removeEventListener('click', closeDropdown);
+              }
+            });
+          }, 50);
+        });
+      });
+    }
+
+    // Add money to user modal
+    const addMoneyOverlay = document.getElementById('addMoneyToUserOverlay');
+    const addMoneyUserName = document.getElementById('addMoneyUserName');
+    const addMoneyAmount = document.getElementById('addMoneyAmount');
+    const addMoneyCurrentBalance = document.getElementById('addMoneyCurrentBalance');
+    const cancelAddMoney = document.getElementById('cancelAddMoneyToUser');
+    const confirmAddMoney = document.getElementById('confirmAddMoneyToUser');
+
+    function openAddMoneyToUser(user) {
+      if (addMoneyOverlay) addMoneyOverlay.classList.remove('hidden');
+      if (addMoneyUserName) addMoneyUserName.value = user.name + ' (' + user.email + ')';
+      if (addMoneyCurrentBalance) addMoneyCurrentBalance.value = '₹' + user.balance.toLocaleString('en-IN', {minimumFractionDigits:2});
+      if (addMoneyAmount) addMoneyAmount.value = '';
+      selectedUserEmail = user.email;
+      selectedUserCurrentBalance = user.balance;
+    }
+
+    if (cancelAddMoney && addMoneyOverlay) {
+      cancelAddMoney.addEventListener('click', () => {
+        addMoneyOverlay.classList.add('hidden');
+      });
+    }
+
+    if (confirmAddMoney && addMoneyOverlay) {
+      confirmAddMoney.addEventListener('click', () => {
+        const amt = parseFloat(addMoneyAmount.value);
+        if (!isNaN(amt) && amt > 0) {
+          const newBal = selectedUserCurrentBalance + amt;
+          selectedUserCurrentBalance = newBal;
+          // Update demoUsers array
+          const user = demoUsers.find(u => u.email === selectedUserEmail);
+          if (user) user.balance = newBal;
+          alert('₹' + amt.toLocaleString('en-IN') + ' added to ' + selectedUserEmail + '. New balance: ₹' + newBal.toLocaleString('en-IN', {minimumFractionDigits:2}));
+          addMoneyOverlay.classList.add('hidden');
+          renderUsersList();
+        } else {
+          alert('Please enter a valid amount');
+        }
+      });
+    }
+  }
+
+  // ---------- Wallet: Min/Max limits & History ----------
+  if (page === 'wallet.html') {
+    // Min/Max deposit & withdrawal limits
+    const minDepositInput = document.getElementById('minDepositInput');
+    const maxDepositInput = document.getElementById('maxDepositInput');
+    const minWithdrawInput = document.getElementById('minWithdrawInput');
+    const maxWithdrawInput = document.getElementById('maxWithdrawInput');
+    const maxWithdrawWeekInput = document.getElementById('maxWithdrawWeekInput');
+    const currentWeekWithdrawInput = document.getElementById('currentWeekWithdrawInput');
+
+    // Demo limits (in real app these come from backend)
+    const walletLimits = {
+      minDeposit: 10,
+      maxDeposit: 50000,
+      minWithdraw: 100,
+      maxWithdraw: 25000,
+      maxWithdrawPerWeek: 50000,
+      currentWeekWithdrawn: 12500
+    };
+
+    if (minDepositInput) minDepositInput.value = walletLimits.minDeposit;
+    if (maxDepositInput) maxDepositInput.value = walletLimits.maxDeposit;
+    if (minWithdrawInput) minWithdrawInput.value = walletLimits.minWithdraw;
+    if (maxWithdrawInput) maxWithdrawInput.value = walletLimits.maxWithdraw;
+    if (maxWithdrawWeekInput) maxWithdrawWeekInput.value = walletLimits.maxWithdrawPerWeek;
+    if (currentWeekWithdrawInput) currentWeekWithdrawInput.value = walletLimits.currentWeekWithdrawn;
+
+    // Transaction history demo data
+    const walletHistory = [
+      { name: 'Deposit', time: '2 hours ago', amount: 5000, type: 'credit' },
+      { name: 'Withdraw', time: '5 hours ago', amount: -1200, type: 'debit' },
+      { name: 'Deposit', time: '1 day ago', amount: 2000, type: 'credit' },
+      { name: 'Withdraw', time: '2 days ago', amount: -800, type: 'debit' },
+      { name: 'Deposit', time: '3 days ago', amount: 3000, type: 'credit' },
+      { name: 'Withdraw', time: '4 days ago', amount: -500, type: 'debit' },
+    ];
+
+    const txList = document.getElementById('txList');
+    if (txList) {
+      txList.innerHTML = walletHistory.map((tx) => {
+        const sign = tx.type === 'credit' ? '+' : '-';
+        return `
+          <div class="tx-item">
+            <div class="tx-meta">
+              <div class="tx-name">${tx.name}</div>
+              <div class="tx-time">${tx.time}</div>
+            </div>
+            <div class="tx-amount ${tx.type}">${sign}₹${Math.abs(tx.amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // Highlight active bottom nav based on current page
   document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
     const href = item.getAttribute("href");
     if (href === page) item.classList.add("active");
