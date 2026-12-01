@@ -1431,6 +1431,16 @@ img {
   }
 }
 
+.border-t {
+  border-top: 1px solid var(--border);
+}
+.border-b {
+  border-bottom: 1px solid var(--border);
+}
+.pt-8 {
+  padding-top: 8px;
+}
+
 /* ---------- Focus states ---------- */
 button:focus-visible,
 a:focus-visible,
