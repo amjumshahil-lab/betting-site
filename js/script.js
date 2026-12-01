@@ -125,6 +125,9 @@ function requireLogin() {
 
 // ---------- Page load ----------
 document.addEventListener("DOMContentLoaded", async () => {
+  // Current file name, e.g. "wallet.html" (used for page-specific setup below).
+  const page = window.location.pathname.split("/").pop() || "index.html";
+
   await initAuth();
   await updateBalance();
 
@@ -251,24 +254,95 @@ document.addEventListener("DOMContentLoaded", async () => {
   const coinDetailOverlay = document.getElementById('coinDetailOverlay');
   const closeCoinDetail = document.getElementById('closeCoinDetail');
 
+  // The open overlay's trade context (id + market snapshot).
+  let activeTrade = null;
+
+  function makeTradeId() {
+    const stamp = Date.now().toString(36).toUpperCase();
+    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return "TRD-" + stamp + "-" + rand;
+  }
+
   coinCards.forEach((card) => {
-    card.addEventListener('click', () => {
-      const coinName = card.getAttribute('data-coin');
-      const symbol = card.getAttribute('data-symbol');
-      const price = card.getAttribute('data-price');
-      const change = card.getAttribute('data-change');
-      openCoinDetail(coinName, symbol, price, change);
+    card.addEventListener("click", () => {
+      const logoImg = card.querySelector(".coin-logo img");
+      openCoinDetail({
+        name: card.getAttribute("data-coin") || "",
+        symbol: card.getAttribute("data-symbol") || "",
+        price: card.getAttribute("data-price") || "",
+        change: card.getAttribute("data-change") || "",
+        logo: logoImg ? logoImg.getAttribute("src") : "",
+      });
     });
   });
 
-  function openCoinDetail(name, symbol, price, change) {
-    const title = document.querySelector('#coinDetailOverlay .coin-detail-name');
-    const symbolEl = document.querySelector('#coinDetailOverlay .coin-detail-symbol');
-    const detail = document.getElementById('coinDetailOverlay');
-    if (title) title.textContent = name;
-    if (symbolEl) symbolEl.textContent = symbol;
-    if (detail) detail.classList.remove('hidden');
+  function openCoinDetail(coin) {
+    const detail = coinDetailOverlay;
+    if (!detail) return;
+
+    activeTrade = {
+      id: makeTradeId(),
+      name: coin.name,
+      symbol: coin.symbol,
+      price: coin.price,
+      change: coin.change,
+    };
+
+    const title = detail.querySelector(".coin-detail-name");
+    const symbolEl = detail.querySelector(".coin-detail-symbol");
+    const logoEl = document.getElementById("detailLogo");
+    const priceEl = document.getElementById("detailPrice");
+    const changeEl = document.getElementById("detailChange");
+    const tradeIdEl = document.getElementById("detailTradeId");
+    const chartLabel = detail.querySelector(".chart-label");
+
+    if (title) title.textContent = coin.name;
+    if (symbolEl) symbolEl.textContent = coin.symbol;
+    if (logoEl && coin.logo) logoEl.src = coin.logo;
+    if (priceEl) priceEl.textContent = coin.price ? fmt(Number(coin.price)) : "\u2014";
+
+    if (changeEl) {
+      changeEl.textContent = coin.change || "\u2014";
+      changeEl.classList.remove("up", "down");
+      if (coin.change) {
+        changeEl.classList.add(coin.change.trim().startsWith("-") ? "down" : "up");
+      }
+    }
+
+    if (tradeIdEl) tradeIdEl.textContent = activeTrade.id;
+    if (chartLabel) chartLabel.textContent = "Chart \u2014 " + (coin.name || coin.symbol);
+
+    detail.classList.remove("hidden");
+    const pageEl = detail.querySelector(".coin-detail-page");
+    if (pageEl) pageEl.scrollTop = 0;
   }
+
+  // up / stable / down \u2014 requires a signed-in account.
+  document.querySelectorAll(".direction-buttons .dir-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!activeTrade) return;
+      if (!requireLogin()) return;
+
+      const direction = btn.getAttribute("data-direction") || "";
+      const label = direction
+        ? direction.charAt(0).toUpperCase() + direction.slice(1)
+        : "Prediction";
+      const price = activeTrade.price ? fmt(Number(activeTrade.price)) : "n/a";
+
+      // TODO: persist to a `trades` table once that schema exists.
+      alert(
+        label +
+          " " +
+          activeTrade.name +
+          " (" +
+          activeTrade.symbol +
+          ") at " +
+          price +
+          "\nTrade ID: " +
+          activeTrade.id
+      );
+    });
+  });
 
   if (closeCoinDetail) {
     closeCoinDetail.addEventListener('click', () => {
