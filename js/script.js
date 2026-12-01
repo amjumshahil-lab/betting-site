@@ -89,6 +89,44 @@ const fmt = (n) => new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 }).format(n);
 
+// ---------- Wallet limits (shared by wallet.html + admin.html) ----------
+// Admin edits these on the admin page; wallet.html reads the same values.
+const WALLET_LIMITS_KEY = "cp_wallet_limits";
+
+const DEFAULT_WALLET_LIMITS = {
+  minDeposit: 10,
+  maxDeposit: 50000,
+  minWithdraw: 100,
+  maxWithdraw: 25000,
+  maxWithdrawPerWeek: 50000,
+  currentWeekWithdrawn: 12500,
+};
+
+function loadWalletLimits() {
+  const limits = { ...DEFAULT_WALLET_LIMITS };
+  try {
+    const raw = localStorage.getItem(WALLET_LIMITS_KEY);
+    if (!raw) return limits;
+    const saved = JSON.parse(raw) || {};
+    Object.keys(DEFAULT_WALLET_LIMITS).forEach((key) => {
+      const value = Number(saved[key]);
+      if (Number.isFinite(value) && value >= 0) limits[key] = value;
+    });
+  } catch (err) {
+    // Corrupt/unavailable storage — fall back to defaults.
+  }
+  return limits;
+}
+
+function saveWalletLimits(limits) {
+  try {
+    localStorage.setItem(WALLET_LIMITS_KEY, JSON.stringify(limits));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 async function updateBalance() {
   const els = document.querySelectorAll("#balanceValue, #availBalance");
   if (els.length === 0) return;
