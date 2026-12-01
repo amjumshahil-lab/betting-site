@@ -31,19 +31,19 @@
       </div>
 
       <div class="admin-actions">
-        <button class="admin-btn">
+        <button class="admin-btn" id="adminManageUsers">
           <span>Manage Users</span>
           <span class="arrow">›</span>
         </button>
-        <button class="admin-btn">
+        <button class="admin-btn" id="adminManageCoins">
           <span>Manage Coins</span>
           <span class="arrow">›</span>
         </button>
-        <button class="admin-btn">
+        <button class="admin-btn" id="adminWallet">
           <span>Wallet</span>
           <span class="arrow">›</span>
         </button>
-        <button class="admin-btn">
+        <button class="admin-btn" id="adminDashboard">
           <span>Dashboard</span>
           <span class="arrow">›</span>
         </button>
@@ -109,6 +109,56 @@
             <button type="button" class="btn btn-outline" id="cancelAddMoneyToUser">Cancel</button>
             <button type="submit" class="btn btn-primary" id="confirmAddMoneyToUser">Add Funds</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Wallet Settings Overlay -->
+  <div class="manage-users-overlay hidden" id="adminWalletOverlay">
+    <button class="close-coin-detail" id="closeAdminWalletOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="manage-users-page">
+      <div class="manage-users-header">
+        <h2 class="coin-detail-name">Wallet Settings</h2>
+      </div>
+
+      <div class="card card-pad">
+        <h3 class="text-lg font-bold mb-20">Transaction Limits</h3>
+        <div class="flex flex-col gap-16">
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-medium">Min Deposit (INR)</label>
+            <input type="number" id="adminMinDeposit" class="form-input" style="max-width:140px" value="10" />
+          </div>
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-medium">Max Deposit (INR)</label>
+            <input type="number" id="adminMaxDeposit" class="form-input" style="max-width:140px" value="50000" />
+          </div>
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-medium">Min Withdrawal (INR)</label>
+            <input type="number" id="adminMinWithdraw" class="form-input" style="max-width:140px" value="100" />
+          </div>
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-medium">Max Withdrawal (INR)</label>
+            <input type="number" id="adminMaxWithdraw" class="form-input" style="max-width:140px" value="25000" />
+          </div>
+          <div class="flex justify-between items-center mt-8 pt-8 border-t">
+            <label class="text-sm font-medium text-accent">Weekly Withdrawal Limit</label>
+            <input type="number" id="adminMaxWithdrawWeek" class="form-input font-bold" style="max-width:140px" value="50000" />
+          </div>
+        </div>
+        <button class="btn btn-primary mt-24 w-full" id="saveWalletSettings">Save Settings</button>
+      </div>
+
+      <!-- Overall Transaction History (Admin View) -->
+      <div class="tx-history mt-32">
+        <div class="flex justify-between items-center mb-16">
+          <h2 class="text-lg font-semibold">Global Transaction History</h2>
+        </div>
+        <div class="tx-list" id="adminTxList">
+          <!-- items injected by JS -->
         </div>
       </div>
     </div>
