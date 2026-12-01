@@ -67,6 +67,53 @@
     </a>
   </nav>
 
+  <!-- Manage Users Overlay (full-screen, acts like new page) -->
+  <div class="manage-users-overlay hidden" id="manageUsersOverlay">
+    <button class="close-coin-detail" id="closeManageUsersOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="manage-users-page">
+      <div class="manage-users-header">
+        <h2 class="coin-detail-name">Manage Users</h2>
+        <span class="text-muted small">Total users: <span id="totalUsersCount">0</span></span>
+      </div>
+
+      <div class="users-list">
+        <div class="user-list-header">
+          <span class="text-muted">User</span>
+          <span class="text-muted" style="text-align:right">Balance</span>
+        </div>
+        <div class="user-list-items" id="usersListItems">
+          <!-- users injected by JS -->
+        </div>
+      </div>
+
+      <!-- Add Money to User modal -->
+      <div class="modal-overlay hidden" id="addMoneyToUserOverlay">
+        <div class="modal">
+          <div class="modal-title">Add Money to User</div>
+          <div class="form-group">
+            <label class="form-label">User</label>
+            <input type="text" class="form-input" id="addMoneyUserName" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (INR)</label>
+            <input type="number" class="form-input" id="addMoneyAmount" placeholder="0.00" step="0.01" min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Balance</label>
+            <input type="text" class="form-input" id="addMoneyCurrentBalance" readonly />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="cancelAddMoneyToUser">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="confirmAddMoneyToUser">Add Funds</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/script.js"></script>
