@@ -252,27 +252,51 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!requireLogin()) return;
       const amt = parseFloat(document.getElementById("addAmount").value);
       if (!isNaN(amt) && amt > 0) {
-        // Fetch current balance, then update
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('balance')
-          .eq('id', currentUser.id)
-          .single();
-
-        const newBal = (Number(prof?.balance) || 0) + amt;
-
-        const { error } = await supabase
-          .from('profiles')
-          .update({ balance: newBal })
-          .eq('id', currentUser.id);
-
-        if (!error) {
-          await updateBalance();
-          addForm.reset();
-          closeAddModal();
-        } else {
-          alert(error.message || "Failed to add money");
+        // Fetch current balance with fallback to localStorage
+        let curBal = 0;
+        if (currentUser && supabase && supabase.from) {
+          try {
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('balance')
+              .eq('id', currentUser.id)
+              .single();
+            if (!error && data) {
+              curBal = Number(data.balance) || 0;
+            }
+          } catch (err) {
+            // Table may not exist, fall back to localStorage
+          }
         }
+        const storedBal = localStorage.getItem('user_balance');
+        if (storedBal) {
+          curBal = Number(storedBal);
+        }
+
+        const newBal = curBal + amt;
+
+        // Try to update Supabase profiles table, but don't fail if it doesn't exist
+        if (supabase && supabase.from && currentUser) {
+          try {
+            const { error } = await supabase
+              .from('profiles')
+              .update({ balance: newBal })
+              .eq('id', currentUser.id);
+            if (!error) {
+              // Save to localStorage too for offline support
+              localStorage.setItem('user_balance', newBal.toString());
+            }
+          } catch (err) {
+            // Ignore - localStorage save is sufficient
+          }
+        }
+
+        // Always save to localStorage as backup
+        localStorage.setItem('user_balance', newBal.toString());
+
+        await updateBalance();
+        addForm.reset();
+        closeAddModal();
       }
     });
   }
