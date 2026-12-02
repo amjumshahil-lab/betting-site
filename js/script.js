@@ -526,7 +526,13 @@ document.getElementById('saveWalletSettings')
 
     let selectedUserEmail = '';
     let selectedUserCurrentBalance = 0;
+const searchUsers = document.getElementById('searchUsers');
 
+if (searchUsers) {
+  searchUsers.addEventListener('input', () => {
+    renderUsersList();
+  });
+}
     if (manageUsersBtn && manageUsersOverlay) {
       manageUsersBtn.addEventListener('click', () => {
         renderUsersList();
@@ -550,7 +556,13 @@ document.getElementById('saveWalletSettings')
 
     function renderUsersList() {
       if (!usersListItems) return;
-   usersListItems.innerHTML = demoUsers.map((user) => `
+   const searchTerm = document.getElementById('searchUsers')?.value.trim().toLowerCase() || '';
+
+const filteredUsers = demoUsers.filter(user =>
+  user.email.toLowerCase().includes(searchTerm)
+);
+
+usersListItems.innerHTML = filteredUsers.map((user) => `
     <div class="user-row" data-email="${user.email}">
 
       <div class="user-info">
