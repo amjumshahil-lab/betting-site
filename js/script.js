@@ -400,11 +400,104 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isAdminPage = currentPath.includes('admin.html') || currentPath.endsWith('/admin') || currentPath === '/admin';
 
   if (isAdminPage) {
-    const manageUsersBtn = document.querySelector('.admin-btn');
+    const manageUsersBtn = document.getElementById('adminManageUsers');
     const manageUsersOverlay = document.getElementById('manageUsersOverlay');
     const closeManageUsersOverlay = document.getElementById('closeManageUsersOverlay');
     const usersListItems = document.getElementById('usersListItems');
     const totalUsersCount = document.getElementById('totalUsersCount');
+
+    // ---------- ADMIN WALLET FUNCTIONALITY ----------
+
+// Get Wallet elements
+const adminWalletBtn = document.getElementById('adminWallet');
+const adminWalletOverlay = document.getElementById('adminWalletOverlay');
+
+const walletMenuLimits = document.getElementById('walletMenuLimits');
+const walletMenuAccounts = document.getElementById('walletMenuAccounts');
+
+const adminLimitsOverlay = document.getElementById('adminLimitsOverlay');
+const adminAccountsOverlay = document.getElementById('adminAccountsOverlay');
+
+// Open Wallet overlay
+adminWalletBtn.addEventListener('click', () => {
+    adminWalletOverlay.classList.remove('hidden');
+});
+
+// Close Wallet overlay
+document.getElementById('closeAdminWalletOverlay')
+.addEventListener('click', () => {
+    adminWalletOverlay.classList.add('hidden');
+});
+
+// Open Limits
+walletMenuLimits.addEventListener('click', () => {
+
+    adminWalletOverlay.classList.add('hidden');
+
+    adminLimitsOverlay.classList.remove('hidden');
+
+});
+
+// Open Accounts
+walletMenuAccounts.addEventListener('click', () => {
+
+    adminWalletOverlay.classList.add('hidden');
+
+    adminAccountsOverlay.classList.remove('hidden');
+
+});
+
+// Close Limits
+document.getElementById('closeAdminLimitsOverlay')
+.addEventListener('click', () => {
+    adminLimitsOverlay.classList.add('hidden');
+});
+
+// Close Accounts
+document.getElementById('closeAdminAccountsOverlay')
+.addEventListener('click', () => {
+    adminAccountsOverlay.classList.add('hidden');
+});
+
+    // ---------- SAVE WALLET LIMITS ----------
+
+document.getElementById('saveWalletSettings')
+.addEventListener('click', () => {
+
+    const limits = {
+
+        minDeposit: Number(document.getElementById('adminMinDeposit').value),
+
+        maxDeposit: Number(document.getElementById('adminMaxDeposit').value),
+
+        minWithdraw: Number(document.getElementById('adminMinWithdraw').value),
+
+        maxWithdraw: Number(document.getElementById('adminMaxWithdraw').value),
+
+        maxWithdrawPerWeek: Number(document.getElementById('adminMaxWithdrawWeek').value),
+
+        currentWeekWithdrawn: Number(document.getElementById('adminCurrentWeekWithdraw').value)
+
+    };
+
+    // Validate amounts
+    if (Object.values(limits).some(value => !Number.isFinite(value) || value < 0)) {
+        alert('Please enter valid amounts.');
+        return;
+    }
+
+    if (limits.minDeposit > limits.maxDeposit ||
+        limits.minWithdraw > limits.maxWithdraw) {
+        alert('Minimum limit cannot exceed maximum limit.');
+        return;
+    }
+
+    // Save settings
+    saveWalletLimits(limits);
+
+    alert('Wallet settings saved successfully!');
+
+});
 
     // Demo users data (registered Google accounts)
     const demoUsers = [
@@ -563,17 +656,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const maxWithdrawInput = document.getElementById('maxWithdrawInput');
     const maxWithdrawWeekInput = document.getElementById('maxWithdrawWeekInput');
     const currentWeekWithdrawInput = document.getElementById('currentWeekWithdrawInput');
-
-    // Demo limits (in real app these come from backend)
-    const walletLimits = {
-      minDeposit: 10,
-      maxDeposit: 50000,
-      minWithdraw: 100,
-      maxWithdraw: 25000,
-      maxWithdrawPerWeek: 50000,
-      currentWeekWithdrawn: 12500
-    };
-
+    
+// Load limits saved by Admin
+const walletLimits = loadWalletLimits();
     if (minDepositInput) minDepositInput.value = walletLimits.minDeposit;
     if (maxDepositInput) maxDepositInput.value = walletLimits.maxDeposit;
     if (minWithdrawInput) minWithdrawInput.value = walletLimits.minWithdraw;
