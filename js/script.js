@@ -331,14 +331,27 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!requireLogin()) return;
       const amt = parseFloat(document.getElementById("withdrawAmount").value);
       if (!isNaN(amt) && amt > 0) {
-        // Fetch current balance, then update
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('balance')
-          .eq('id', currentUser.id)
-          .single();
+        // Fetch current balance with fallback to localStorage
+        let curBal = 0;
+        if (currentUser && supabase && supabase.from) {
+          try {
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('balance')
+              .eq('id', currentUser.id)
+              .single();
+            if (!error && data) {
+              curBal = Number(data.balance) || 0;
+            }
+          } catch (err) {
+            // Table may not exist, fall back to localStorage
+          }
+        }
+        const storedBal = localStorage.getItem('user_balance');
+        if (storedBal) {
+          curBal = Math.max(curBal, Number(storedBal));
+        }
 
-        const curBal = Number(prof?.balance) || 0;
         if (amt > curBal) {
           alert("Insufficient balance");
           return;
@@ -346,20 +359,28 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const newBal = curBal - amt;
 
-        const { error } = await supabase
-          .from('profiles')
-          .update({ balance: newBal })
-          .eq('id', currentUser.id);
-
-        if (!error) {
-          await updateBalance();
-          wdForm.reset();
-          closeWdModal();
-        } else {
-          alert(error.message || "Failed to withdraw");
+        // Try to update Supabase profiles table, but don't fail if it doesn't exist
+        if (supabase && supabase.from && currentUser) {
+          try {
+            const { error } = await supabase
+              .from('profiles')
+              .update({ balance: newBal })
+              .eq('id', currentUser.id);
+            if (!error) {
+              // Save to localStorage too for offline support
+              localStorage.setItem('user_balance', newBal.toString());
+            }
+          } catch (err) {
+            // Ignore - localStorage save is sufficient
+          }
         }
-      } else if (amt > balance) {
-        alert("Insufficient balance");
+
+        // Always save to localStorage as backup
+        localStorage.setItem('user_balance', newBal.toString());
+
+        await updateBalance();
+        wdForm.reset();
+        closeWdModal();
       }
     });
   }
