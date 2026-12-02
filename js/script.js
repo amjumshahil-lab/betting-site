@@ -2,6 +2,35 @@
    COIN PREDICTION — Supabase Auth + Wallet
    ======================================== */
 
+// Initialize Supabase client - will be set after DOM loads
+let supabase = null;
+
+// Initialize after DOMContentLoaded to ensure window.supabase is available
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    supabase = window.supabase.createClient(
+      'https://taghffstxiwfcoypqeny.supabase.co',
+      'sb_publishable_xyErxo_jJBQGDTU6LQDajg_2Ozkl23Y'
+    );
+  } catch (e) {
+    console.error('Supabase initialization error:', e);
+    // Fallback: create minimal supabase object
+    supabase = {
+      auth: {
+        getSession: async () => ({ data: { session: null }, error: null }),
+        onAuthStateChange: (callback) => callback('SIGNED_OUT', null),
+        signInWithOAuth: async () => ({ error: { message: 'Supabase not fully initialized' } }),
+        signOut: async () => {}
+      },
+      from: (table) => ({
+        select: () => ({ data: null, error: { message: 'Table not configured' } }),
+        update: () => ({ data: null, error: { message: 'Table not configured' } }),
+        insert: () => ({ data: null, error: { message: 'Table not configured' } })
+      })
+    };
+  }
+});
+
 let currentUser = null;
 
 // ---------- Auth ----------
