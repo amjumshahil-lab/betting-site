@@ -160,17 +160,29 @@ async function updateBalance() {
   const els = document.querySelectorAll("#balanceValue, #availBalance");
   if (els.length === 0) return;
 
-  if (currentUser) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('balance')
-      .eq('id', currentUser.id)
-      .single();
+  // If no supabase table configured, use localStorage fallback
+  if (!supabase || !supabase.from) {
+    const stored = localStorage.getItem('user_balance');
+    balance = stored ? Number(stored) : 0;
+  } else if (currentUser) {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('balance')
+        .eq('id', currentUser.id)
+        .single();
 
-    if (!error && data) {
-      balance = Number(data.balance) || 0;
-    } else {
-      balance = 0;
+      if (!error && data) {
+        balance = Number(data.balance) || 0;
+      } else {
+        // Fall back to localStorage if table query fails
+        const stored = localStorage.getItem('user_balance');
+        balance = stored ? Number(stored) : 0;
+      }
+    } catch (err) {
+      // Table doesn't exist or other error - use localStorage fallback
+      const stored = localStorage.getItem('user_balance');
+      balance = stored ? Number(stored) : 0;
     }
   } else {
     balance = 0;
@@ -184,9 +196,12 @@ async function updateBalance() {
 // ---------- Require login ----------
 function requireLogin() {
   if (!currentUser) {
-    // Show login modal or redirect instead of alert
-    alert("Please login with Google to add or withdraw money");
-    return false;
+    // Show login prompt instead of just alert
+    const confirmed = confirm("You need to login with Google first. Would you like to sign in now?");
+    if (confirmed) {
+      signInWithGoogle();
+    }
+    return !currentUser; // Return true if still not logged in
   }
   return true;
 }
