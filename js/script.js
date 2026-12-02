@@ -155,10 +155,19 @@ async function updateBalance() {
 // ---------- Require login ----------
 function requireLogin() {
   if (!currentUser) {
+    // Show login modal or redirect instead of alert
     alert("Please login with Google to add or withdraw money");
     return false;
   }
   return true;
+}
+
+// ---------- Show login prompt ----------
+function showLoginPrompt() {
+  const confirmed = confirm("You need to login with Google first. Would you like to sign in now?");
+  if (confirmed) {
+    signInWithGoogle();
+  }
 }
 
 // ---------- Page load ----------
