@@ -432,6 +432,19 @@ document.getElementById('closeAdminWalletOverlay')
 // Open Limits
 walletMenuLimits.addEventListener('click', () => {
 
+    // Load previously saved limits
+    const limits = loadWalletLimits();
+
+    document.getElementById('adminMinDeposit').value = limits.minDeposit;
+    document.getElementById('adminMaxDeposit').value = limits.maxDeposit;
+
+    document.getElementById('adminMinWithdraw').value = limits.minWithdraw;
+    document.getElementById('adminMaxWithdraw').value = limits.maxWithdraw;
+
+    document.getElementById('adminMaxWithdrawWeek').value = limits.maxWithdrawPerWeek;
+
+    document.getElementById('adminCurrentWeekWithdraw').value = limits.currentWeekWithdrawn;
+
     adminWalletOverlay.classList.add('hidden');
 
     adminLimitsOverlay.classList.remove('hidden');
