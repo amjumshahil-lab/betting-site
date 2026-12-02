@@ -550,19 +550,25 @@ document.getElementById('saveWalletSettings')
 
     function renderUsersList() {
       if (!usersListItems) return;
-      usersListItems.innerHTML = demoUsers.map((user) => `
-        <div class="user-row" data-email="${user.email}">
-          <div class="user-avatar">${user.avatar}</div>
-          <div class="user-info">
-            <div class="user-name">${user.name}</div>
-            <div class="user-email">${user.email}</div>
-          </div>
-          <div class="user-balance">₹${user.balance.toLocaleString('en-IN', {minimumFractionDigits:2})}</div>
-          <div class="user-actions">
-            <button class="gear-btn" data-email="${user.email}">⚙</button>
-          </div>
-        </div>
-      `).join('');
+   usersListItems.innerHTML = demoUsers.map((user) => `
+    <div class="user-row" data-email="${user.email}">
+
+      <div class="user-info">
+        <div class="user-email">${user.email}</div>
+      </div>
+
+      <div class="user-balance">
+        ₹${user.balance.toLocaleString('en-IN', {
+          minimumFractionDigits: 2
+        })}
+      </div>
+
+      <div class="user-actions">
+        <button class="gear-btn" data-email="${user.email}">⚙</button>
+      </div>
+
+    </div>
+`).join('');   
 
       if (totalUsersCount) totalUsersCount.textContent = demoUsers.length;
 
