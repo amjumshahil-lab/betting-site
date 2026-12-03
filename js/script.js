@@ -176,8 +176,11 @@ async function updateBalance() {
 // ---------- Require login ----------
 function requireLogin() {
   if (!currentUser) {
-    // Show login prompt instead of just alert
-    const confirmed = confirm("You need to login with Google first. Would you like to sign in now?");
+    // Show login prompt with better feedback
+    const confirmed = confirm("You need to login with Google first. Would you like to sign in now?\n\n" + 
+      (window.supabase && window.supabase.auth 
+        ? "Click OK to sign in with Google"
+        : "Supabase client not initialized - login may not work"));
     if (confirmed) {
       signInWithGoogle();
     }
