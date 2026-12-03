@@ -1530,3 +1530,31 @@ input:focus-visible,
 .coin-more-btn:hover {
     color: var(--accent);
 }
+/* Fix Admin Close Icons */
+.close-coin-detail {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    position: absolute !important;
+    top: 16px !important;
+    right: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.close-coin-detail svg {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    display: block !important;
+}
+
+/* Restore Manage Coins spacing */
+#manageCoinsOverlay .manage-users-page {
+    padding-top: 24px !important;
+}
