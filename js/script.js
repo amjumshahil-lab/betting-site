@@ -469,6 +469,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isAdminPage = currentPath.includes('admin.html') || currentPath.endsWith('/admin') || currentPath === '/admin';
 
   if (isAdminPage) {
+    // ---------- ADMIN DASHBOARD OVERLAY ----------
+
+const adminDashboardBtn = document.getElementById('adminDashboard');
+const adminDashboardOverlay = document.getElementById('adminDashboardOverlay');
+const closeAdminDashboardOverlay = document.getElementById('closeAdminDashboardOverlay');
+
+// Open Dashboard
+adminDashboardBtn?.addEventListener('click', () => {
+    adminDashboardOverlay?.classList.remove('hidden');
+});
+
+// Close Dashboard
+closeAdminDashboardOverlay?.addEventListener('click', () => {
+    adminDashboardOverlay?.classList.add('hidden');
+});
+
+// Close when clicking outside the dashboard content
+adminDashboardOverlay?.addEventListener('click', (e) => {
+    if (e.target === adminDashboardOverlay) {
+        adminDashboardOverlay.classList.add('hidden');
+    }
+});
     const manageUsersBtn = document.getElementById('adminManageUsers');
     const manageUsersOverlay = document.getElementById('manageUsersOverlay');
     const closeManageUsersOverlay = document.getElementById('closeManageUsersOverlay');
