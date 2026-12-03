@@ -625,7 +625,7 @@ walletMenuLimits.addEventListener('click', () => {
 
     document.getElementById('adminMaxWithdrawWeek').value = limits.maxWithdrawPerWeek;
 
-    document.getElementById('adminCurrentWeekWithdraw').value = limits.currentWeekWithdrawn;
+    
 
     adminWalletOverlay.classList.add('hidden');
 
@@ -671,7 +671,7 @@ document.getElementById('saveWalletSettings')
 
         maxWithdrawPerWeek: Number(document.getElementById('adminMaxWithdrawWeek').value),
 
-        currentWeekWithdrawn: Number(document.getElementById('adminCurrentWeekWithdraw').value)
+        currentWeekWithdrawn: loadWalletLimits().currentWeekWithdrawn
 
     };
 
