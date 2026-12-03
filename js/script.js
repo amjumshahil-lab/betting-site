@@ -62,13 +62,22 @@ function updateAuthUI() {
 }
 
 async function signInWithGoogle() {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: window.location.origin + window.location.pathname
+  // Check if we have a real Supabase client initialized
+  if (window.supabase && window.supabase.auth && window.supabase.auth.signInWithOAuth) {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) alert(error.message);
+    } catch (err) {
+      alert('Authentication error: ' + err.message);
     }
-  });
-  if (error) alert(error.message);
+  } else {
+    alert('Supabase client not initialized. Please ensure the Supabase CDN script is loaded.');
+  }
 }
 
 async function signOut() {
