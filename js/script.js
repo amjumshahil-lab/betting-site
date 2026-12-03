@@ -814,7 +814,8 @@ document.querySelectorAll('.gear-btn').forEach((btn) => {
     });
 });
 
-
+} // CLOSE renderUsersList()
+    
     const addMoneyOverlay = document.getElementById('addMoneyToUserOverlay');
     const addMoneyUserName = document.getElementById('addMoneyUserName');
     const addMoneyAmount = document.getElementById('addMoneyAmount');
