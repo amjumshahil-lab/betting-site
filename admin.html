@@ -50,41 +50,44 @@
       </div>
     </div>
   </section>
-\<!-- Dashboard Overlay -->
+<!-- Dashboard Overlay -->
+<div class="manage-users-overlay hidden" id="adminDashboardOverlay">
 
-\<div class="manage-users-overlay hidden" id="adminDashboardOverlay">
+  <button class="close-coin-detail" id="closeAdminDashboardOverlay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
 
-&#x20; \<button class="close-coin-detail" id="closeAdminDashboardOverlay">     \<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">       \<line x1="18" y1="6" x2="6" y2="18">\</line>       \<line x1="6" y1="6" x2="18" y2="18">\</line>     \</svg>   \</button>
+  <div class="manage-users-page">
 
-&#x20; \<div class="manage-users-page">
+    <div class="manage-users-header">
+      <h2 class="coin-detail-name">Dashboard</h2>
+      <span class="text-muted small">Platform Overview</span>
+    </div>
 
-```
-<div class="manage-users-header">
-  <h2 class="coin-detail-name">Dashboard</h2>
-  <span class="text-muted small">Platform Overview</span>
+    <div class="admin-actions">
+
+      <button class="admin-btn" data-dashboard-option="GGB">
+        <span>Gross Global Balance (GGB)</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn" data-dashboard-option="GB">
+        <span>Global Balance (GB)</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn" data-dashboard-option="GUB">
+        <span>Gross Users Balance (GUB)</span>
+        <span class="arrow">›</span>
+      </button>
+
+    </div>
+  </div>
 </div>
-
-<div class="admin-actions">
-
-  <button class="admin-btn" data-dashboard-option="GGB">
-    <span>Gross Global Balance (GGB)</span>
-    <span class="arrow">›</span>
-  </button>
-
-  <button class="admin-btn" data-dashboard-option="GB">
-    <span>Global Balance (GB)</span>
-    <span class="arrow">›</span>
-  </button>
-
-  <button class="admin-btn" data-dashboard-option="GUB">
-    <span>Gross Users Balance (GUB)</span>
-    <span class="arrow">›</span>
-  </button>
-
-</div>
-```
-
-&#x20; \</div> \</div>
 
   <!-- Bottom navigation -->
   <nav class="bottom-nav">
