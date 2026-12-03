@@ -1530,3 +1530,21 @@ input:focus-visible,
 .coin-more-btn:hover {
     color: var(--accent);
 }
+/* Admin Limits Layout Fix */
+#adminLimitsOverlay .admin-limits-card {
+    flex-shrink: 0;
+    overflow: visible;
+    padding-bottom: 24px;
+}
+
+#adminLimitsOverlay .admin-limits-card #saveWalletSettings {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    position: relative;
+    margin-bottom: 0;
+}
+
+#adminLimitsOverlay .manage-users-page {
+    padding-bottom: 40px;
+}
