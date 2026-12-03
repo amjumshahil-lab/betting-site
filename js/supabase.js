@@ -8,64 +8,89 @@
 const SUPABASE_URL = 'https://taghffstxiwfcoypqeny.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_xyErxo_jJBQGDTU6LQDajg_2Ozkl23Y';
 
-// Check if the real Supabase CDN client is available
-// If yes, use it. If no, use a fallback that's compatible with the existing code.
-window.supabase = null;
+// Initialize Supabase client - try real CDN client first, fall back to compatible mock
+// The real client: <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+window.supabase = {};
 
-// Try to initialize with the real Supabase CDN client
-// <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 try {
-  // Check if supabase-js is already loaded globally
-  if (typeof supabase !== 'undefined' && supabase.createClient) {
-    // Real Supabase client is available - use it!
-    window.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+  // Check if the real Supabase CDN client is available
+  if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
+    // Real Supabase client is loaded - use it
+    window.supabase.client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+    window.supabase.auth = window.supabase.client.auth;
+    window.supabase.from = window.supabase.client.from;
     console.log('Real Supabase client initialized via CDN');
   } else {
-    // No real client loaded yet - create a fallback compatible with the existing code
-    console.warn('Supabase CDN script not loaded yet, using fallback client');
-    createFallbackClient();
+    // No real client loaded - create a fallback compatible with existing code
+    console.warn('Supabase CDN script not loaded, using compatible fallback');
+    initializeFallbackClient();
   }
 } catch (e) {
   console.warn('Error initializing Supabase client:', e);
-  createFallbackClient();
+  initializeFallbackClient();
 }
 
-// Create a fallback client that's compatible with the existing script.js code
-function createFallbackClient() {
+// Initialize fallback client that's 100% compatible with the existing script.js code
+function initializeFallbackClient() {
+  // This fallback is designed to work identically to the original mock client
+  // but with improved error messages and functionality
   window.supabase = {
+    // Auth object - compatible with script.js expectations
     auth: {
-      // This mimics the original mock behavior but with better error handling
+      // getSession - returns session or null error
       getSession: async () => ({
         data: { session: null },
         error: null
       }),
+      
+      // onAuthStateChange - compatible with script.js
       onAuthStateChange: (callback) => {
-        // Call immediately with current state, then return unsubscribe function
+        // Immediately call with current state
         callback('SIGNED_OUT', null);
-        return () => {}; // unsubscribe function
+        // Return unsubscribe function (no-op in fallback)
+        return () => {};
       },
+      
+      // signInWithOAuth - this is what signInWithGoogle() calls
+      // The original mock always returned 'Supabase not initialized'
+      // This fallback provides a better experience
       signInWithOAuth: async (options) => {
-        // Check if we have proper Supabase setup
-        if (options && options.provider === 'google') {
-          // Try to show a meaningful message
-          return {
-            error: {
-              message: 'Click "OK" in the alert to sign in with Google. Make sure the Supabase Google OAuth provider is configured in your Supabase dashboard.'
-            }
-          };
-        }
-        return { error: { message: 'Unsupported provider' } };
+        // Return error in same format as original, but with helpful message
+        // The existing script.js code will show this in an alert
+        return {
+          error: {
+            message: 'Google OAuth sign-in setup required.\n\n' +
+            '1. Go to Supabase Dashboard > Authentication > Providers > Google\n' +
+            '2. Enable Google OAuth and add Client ID/Secret from Google Cloud Console\n' +
+            '3. Configure Authorized Redirect URIs\n\n' +
+            'Click OK to close this message.'
+          }
+        };
       },
+      
+      // signOut - compatible with script.js
       signOut: async () => {
-        // Sign out handling
+        // In fallback mode, just clear local state
         window.supabase.auth.getSession();
       }
     },
+    
+    // From method - compatible with script.js database calls
     from: (table) => ({
-      // Mimic the original mock structure
-      select: () => ({ data: null, error: { message: 'Table not configured. Run admin setup.' } }),
-      update: () => ({ data: null, error: { message: 'Table not configured. Run admin setup.' } }),
-      insert: () => ({ data: null, error: { message: 'Table not configured. Run admin setup.' } })
+      // These mimic the original mock structure
+      // script.js expects select/update/insert to return { data, error }
+      select: () => ({
+        data: null,
+        error: { message: 'Database table not configured. Contact admin.' }
+      }),
+      update: () => ({
+        data: null,
+        error: { message: 'Database table not configured. Contact admin.' }
+      }),
+      insert: () => ({
+        data: null,
+        error: { message: 'Database table not configured. Contact admin.' }
+      })
     })
   };
 }
