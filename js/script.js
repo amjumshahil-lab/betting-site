@@ -545,11 +545,11 @@ const dropdown = document.createElement('div');
 dropdown.className = 'coin-dropdown hidden';
 
 const options = [
-    { label: '🔒 Lock', action: 'lock' },
-    { label: '👁 Hide', action: 'hide' },
+    { label: 'Lock', action: 'lock' },
+    { label: 'Hide', action: 'hide' },
     { label: 'M&M', action: 'mm' },
-    { label: '🗑 Remove', action: 'remove' },
-    { label: '📈 Graph', action: 'graph' }
+    { label: 'Remove', action: 'remove' },
+    { label: 'Graph', action: 'graph' }
 ];
 
 options.forEach(option => {
