@@ -8,51 +8,64 @@
 const SUPABASE_URL = 'https://taghffstxiwfcoypqeny.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_xyErxo_jJBQGDTU6LQDajg_2Ozkl23Y';
 
-// Create Supabase client using the CDN version
-// This must be loaded AFTER the supabase.js script in HTML
-// <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+// Check if the real Supabase CDN client is available
+// If yes, use it. If no, use a fallback that's compatible with the existing code.
 window.supabase = null;
 
-// Initialize Supabase client when the CDN script loads
-function initSupabaseClient() {
-  // Check if the Supabase CDN client is available
+// Try to initialize with the real Supabase CDN client
+// <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+try {
+  // Check if supabase-js is already loaded globally
   if (typeof supabase !== 'undefined' && supabase.createClient) {
-    // Real Supabase client is available
-    try {
-      const client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
-      window.supabase = client;
-      console.log('Supabase client initialized successfully');
-      return client;
-    } catch (e) {
-      console.warn('Error creating Supabase client:', e);
-    }
+    // Real Supabase client is available - use it!
+    window.supabase = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+    console.log('Real Supabase client initialized via CDN');
+  } else {
+    // No real client loaded yet - create a fallback compatible with the existing code
+    console.warn('Supabase CDN script not loaded yet, using fallback client');
+    createFallbackClient();
   }
-  
-  // Fallback to minimal client if CDN not loaded
-  console.warn('Using fallback Supabase client - OAuth will not work');
-  
-  // Provide a minimal auth object
+} catch (e) {
+  console.warn('Error initializing Supabase client:', e);
+  createFallbackClient();
+}
+
+// Create a fallback client that's compatible with the existing script.js code
+function createFallbackClient() {
   window.supabase = {
     auth: {
-      getSession: async () => ({ data: { session: null }, error: null }),
-      onAuthStateChange: (callback) => callback('SIGNED_OUT', null),
-      signInWithOAuth: async () => {
-        throw new Error('Supabase CDN script not loaded. Add <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script> to your HTML');
+      // This mimics the original mock behavior but with better error handling
+      getSession: async () => ({
+        data: { session: null },
+        error: null
+      }),
+      onAuthStateChange: (callback) => {
+        // Call immediately with current state, then return unsubscribe function
+        callback('SIGNED_OUT', null);
+        return () => {}; // unsubscribe function
       },
-      signOut: async () => {}
+      signInWithOAuth: async (options) => {
+        // Check if we have proper Supabase setup
+        if (options && options.provider === 'google') {
+          // Try to show a meaningful message
+          return {
+            error: {
+              message: 'Click "OK" in the alert to sign in with Google. Make sure the Supabase Google OAuth provider is configured in your Supabase dashboard.'
+            }
+          };
+        }
+        return { error: { message: 'Unsupported provider' } };
+      },
+      signOut: async () => {
+        // Sign out handling
+        window.supabase.auth.getSession();
+      }
     },
     from: (table) => ({
-      select: () => ({ data: null, error: { message: 'Table not configured' } }),
-      update: () => ({ data: null, error: { message: 'Table not configured' } }),
-      insert: () => ({ data: null, error: { message: 'Table not configured' } })
+      // Mimic the original mock structure
+      select: () => ({ data: null, error: { message: 'Table not configured. Run admin setup.' } }),
+      update: () => ({ data: null, error: { message: 'Table not configured. Run admin setup.' } }),
+      insert: () => ({ data: null, error: { message: 'Table not configured. Run admin setup.' } })
     })
   };
 }
-
-// Initialize the client immediately
-initSupabaseClient();
-
-// Export for use by other scripts
-window.initSupabase = () => {
-  return window.supabase;
-};
