@@ -767,46 +767,52 @@ usersListItems.innerHTML = filteredUsers.map((user) => `
       if (totalUsersCount) totalUsersCount.textContent = demoUsers.length;
 
       // Gear button click handlers
-      document.querySelectorAll('.gear-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const email = btn.getAttribute('data-email');
-          const user = demoUsers.find(u => u.email === email);
-          if (!user) return;
+document.querySelectorAll('.gear-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
 
-          selectedUserEmail = user.email;
-          selectedUserCurrentBalance = user.balance;
+        const email = btn.getAttribute('data-email');
+        const user = demoUsers.find(u => u.email === email);
+        if (!user) return;
 
-          // Remove existing dropdown
-          const existing = document.getElementById('gearDropdown');
-          if (existing) existing.remove();
+        selectedUserEmail = user.email;
+        selectedUserCurrentBalance = user.balance;
 
-          const gearDropdown = document.createElement('div');
-          gearDropdown.id = 'gearDropdown';
-          gearDropdown.className = 'gear-dropdown';
-          gearDropdown.innerHTML = `
-            <div class="gear-dropdown-item" data-action="wallet">Wallet</div>
-            <div class="gear-dropdown-item" data-action="addmoney">Add money</div>
-          `;
+        // Remove existing dropdown
+        const existing = document.getElementById('gearDropdown');
+        if (existing) {
+            existing.remove();
+            return;
+        }
 
-          const rect = btn.getBoundingClientRect();
-          gearDropdown.style.left = (rect.right - 140) + 'px';
-          gearDropdown.style.top = (rect.bottom + 8) + 'px';
+        // Create dropdown menu
+        const gearDropdown = document.createElement('div');
+        gearDropdown.id = 'gearDropdown';
+        gearDropdown.className = 'gear-dropdown';
 
-          document.body.appendChild(gearDropdown);
+        gearDropdown.innerHTML = `
+            <div class="gear-dropdown-item">Add Balance</div>
+            <div class="gear-dropdown-item">History</div>
+        `;
 
-          gearDropdown.querySelectorAll('.gear-dropdown-item').forEach((item) => {
-            item.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              const action = item.getAttribute('data-action');
-              gearDropdown.remove();
-              if (action === 'wallet') {
-                alert(`Wallet: ${user.name} (${user.email})\\nBalance: ₹${user.balance.toLocaleString('en-IN', {minimumFractionDigits:2})}`);
-              } else if (action === 'addmoney') {
-                openAddMoneyToUser(user);
-              }
+        const rect = btn.getBoundingClientRect();
+
+        gearDropdown.style.left = (rect.right - 140) + 'px';
+        gearDropdown.style.top = (rect.bottom + 8) + 'px';
+
+        document.body.appendChild(gearDropdown);
+
+        // Close menu when clicking outside
+        setTimeout(() => {
+            document.addEventListener('click', function closeDropdown(e) {
+                if (!gearDropdown.contains(e.target)) {
+                    gearDropdown.remove();
+                    document.removeEventListener('click', closeDropdown);
+                }
             });
-          });
+        }, 50);
+    });
+});
 
           setTimeout(() => {
             document.addEventListener('click', function closeDropdown(e) {
