@@ -814,17 +814,6 @@ document.querySelectorAll('.gear-btn').forEach((btn) => {
     });
 });
 
-          setTimeout(() => {
-            document.addEventListener('click', function closeDropdown(e) {
-              if (!gearDropdown.contains(e.target)) {
-                gearDropdown.remove();
-                document.removeEventListener('click', closeDropdown);
-              }
-            });
-          }, 50);
-        });
-      });
-    }
 
     const addMoneyOverlay = document.getElementById('addMoneyToUserOverlay');
     const addMoneyUserName = document.getElementById('addMoneyUserName');
