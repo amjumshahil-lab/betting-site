@@ -469,6 +469,97 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isAdminPage = currentPath.includes('admin.html') || currentPath.endsWith('/admin') || currentPath === '/admin';
 
   if (isAdminPage) {
+    // ---------- MANAGE COINS OVERLAY ----------
+
+const manageCoinsBtn = document.getElementById('adminManageCoins');
+const manageCoinsOverlay = document.getElementById('manageCoinsOverlay');
+const closeManageCoinsBtn = document.getElementById('closeManageCoinsOverlay');
+const manageCoinsList = document.getElementById('manageCoinsList');
+
+// Open overlay
+manageCoinsBtn?.addEventListener('click', () => {
+    manageCoinsOverlay?.classList.remove('hidden');
+    loadManageCoins();
+});
+
+// Close overlay
+closeManageCoinsBtn?.addEventListener('click', () => {
+    manageCoinsOverlay?.classList.add('hidden');
+});
+
+// Close when clicking outside
+manageCoinsOverlay?.addEventListener('click', (e) => {
+    if (e.target === manageCoinsOverlay) {
+        manageCoinsOverlay.classList.add('hidden');
+    }
+});
+
+// Load coins from index.html
+async function loadManageCoins() {
+
+    if (!manageCoinsList) return;
+
+    manageCoinsList.innerHTML = '<p class="text-muted">Loading coins...</p>';
+
+    try {
+        const response = await fetch('index.html');
+
+        if (!response.ok) {
+            throw new Error('Unable to load index.html');
+        }
+
+        const html = await response.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        const coins = doc.querySelectorAll('.coin-card');
+
+        manageCoinsList.innerHTML = '';
+
+        coins.forEach((coin) => {
+
+            const name = coin.querySelector('.coin-name')?.textContent.trim() || '';
+            const logo = coin.querySelector('.coin-logo img')?.getAttribute('src') || '';
+
+            const row = document.createElement('div');
+            row.className = 'manage-coin-row';
+
+            const coinInfo = document.createElement('div');
+            coinInfo.className = 'manage-coin-info';
+
+            const img = document.createElement('img');
+            img.src = logo;
+            img.alt = name;
+
+            const coinName = document.createElement('span');
+            coinName.textContent = name;
+
+            const menuBtn = document.createElement('button');
+            menuBtn.className = 'coin-more-btn';
+            menuBtn.type = 'button';
+            menuBtn.textContent = '⋮';
+            menuBtn.setAttribute('aria-label', 'More options for ' + name);
+
+            coinInfo.appendChild(img);
+            coinInfo.appendChild(coinName);
+
+            row.appendChild(coinInfo);
+            row.appendChild(menuBtn);
+
+            manageCoinsList.appendChild(row);
+        });
+
+        if (coins.length === 0) {
+            manageCoinsList.innerHTML =
+                '<p class="text-muted">No coins available.</p>';
+        }
+
+    } catch (error) {
+        console.error('Manage Coins Error:', error);
+        manageCoinsList.innerHTML =
+            '<p class="text-muted">Unable to load coins.</p>';
+    }
+}
     // ---------- ADMIN DASHBOARD OVERLAY ----------
 
 const adminDashboardBtn = document.getElementById('adminDashboard');
