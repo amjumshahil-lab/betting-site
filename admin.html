@@ -187,9 +187,9 @@
           <span class="arrow">›</span>
         </button>
         <button class="admin-btn" id="walletMenuAccounts">
-          <span>Accounts</span>
-          <span class="arrow">›</span>
-        </button>
+  <span>Withdrawals</span>
+  <span class="arrow">›</span>
+</button>
       </div>
     </div>
   </div>
@@ -265,36 +265,62 @@
     </div>
   </div>
 
-  <!-- Admin Wallet → Accounts overlay -->
-  <div class="manage-users-overlay hidden" id="adminAccountsOverlay">
-    <button class="close-coin-detail" id="closeAdminAccountsOverlay">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-    </button>
+  
+  <!-- Admin Wallet → Withdrawals overlay -->
+<div class="manage-users-overlay hidden" id="adminAccountsOverlay">
 
-    <div class="manage-users-page">
-      <div class="manage-users-header">
-        <h2 class="coin-detail-name">Accounts</h2>
-        <span class="text-muted small">Total accounts: <span id="accountsCount">0</span></span>
-      </div>
+  <button class="close-coin-detail" id="closeAdminAccountsOverlay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
 
-      <div class="card card-pad">
-        <div class="flex justify-between items-center">
-          <span class="text-sm font-medium text-muted">Combined balance</span>
-          <span class="balance-value" id="accountsTotalBalance" style="font-size:1.25rem;">₹0.00</span>
-        </div>
-      </div>
+  <div class="manage-users-page">
 
-      <div class="users-list">
-        <div class="user-list-header">
-          <span class="text-muted">Account</span>
-          <span class="text-muted" style="text-align:right">Balance</span>
-        </div>
-        <div class="user-list-items" id="accountsListItems">
-          <!-- accounts injected by JS -->
-        </div>
-      </div>
+    <div class="manage-users-header">
+      <h2 class="coin-detail-name">Withdrawals</h2>
+      <span class="text-muted small">
+        Manage withdrawal requests
+      </span>
     </div>
+
+    <!-- Withdrawal Status Tabs -->
+    <div class="admin-actions">
+
+      <button class="admin-btn">
+        <span>Pending</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn">
+        <span>Approved</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn">
+        <span>Rejected</span>
+        <span class="arrow">›</span>
+      </button>
+
+    </div>
+
+    <!-- Withdrawal Requests -->
+    <div class="card card-pad mt-20">
+
+      <h3 class="text-lg font-bold mb-20">
+        Withdrawal Requests
+      </h3>
+
+      <div class="text-center text-muted" style="padding:30px 10px;">
+        <p>No withdrawal requests yet.</p>
+      </div>
+
+    </div>
+
   </div>
+</div>
 <!-- Manage Coins Overlay -->
 <div class="manage-users-overlay hidden" id="manageCoinsOverlay">
 
