@@ -797,10 +797,13 @@ document.querySelectorAll('.gear-btn').forEach((btn) => {
 
         const rect = btn.getBoundingClientRect();
 
-        gearDropdown.style.left = (rect.right - 140) + 'px';
-        gearDropdown.style.top = (rect.bottom + 8) + 'px';
+gearDropdown.style.position = 'fixed';
+gearDropdown.style.zIndex = '10001';
+gearDropdown.style.left = (rect.right - 140) + 'px';
+gearDropdown.style.right = 'auto';
+gearDropdown.style.top = (rect.bottom + 8) + 'px';
 
-        document.body.appendChild(gearDropdown);
+document.body.appendChild(gearDropdown);
 
         // Close menu when clicking outside
         setTimeout(() => {
