@@ -271,7 +271,35 @@
       </div>
     </div>
   </div>
+<!-- Manage Coins Overlay -->
+<div class="manage-users-overlay hidden" id="manageCoinsOverlay">
 
+  <button class="close-coin-detail" id="closeManageCoinsOverlay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="18" x2="18" y2="6"></line>
+    </svg>
+  </button>
+
+  <div class="manage-users-page">
+
+    <div class="manage-users-header">
+      <h2 class="coin-detail-name">Manage Coins</h2>
+    </div>
+
+    <!-- Add Coin Button -->
+    <button class="btn btn-primary w-full" id="addCoinBtn">
+      + Add Coin
+    </button>
+
+    <!-- Available Coins -->
+    <div class="manage-coins-list" id="manageCoinsList">
+      <!-- Coins loaded from index.html -->
+    </div>
+
+  </div>
+</div>
   <script src="js/supabase.js"></script>
   <script src="js/script.js"></script>
 </body>
