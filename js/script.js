@@ -534,19 +534,66 @@ async function loadManageCoins() {
             const coinName = document.createElement('span');
             coinName.textContent = name;
 
-            const menuBtn = document.createElement('button');
-            menuBtn.className = 'coin-more-btn';
-            menuBtn.type = 'button';
-            menuBtn.textContent = '⋮';
-            menuBtn.setAttribute('aria-label', 'More options for ' + name);
+           const menuBtn = document.createElement('button');
+menuBtn.className = 'coin-more-btn';
+menuBtn.type = 'button';
+menuBtn.textContent = '⋮';
+menuBtn.setAttribute('aria-label', 'More options for ' + name);
 
-            coinInfo.appendChild(img);
-            coinInfo.appendChild(coinName);
+// Dropdown menu
+const dropdown = document.createElement('div');
+dropdown.className = 'coin-dropdown hidden';
 
-            row.appendChild(coinInfo);
-            row.appendChild(menuBtn);
+const options = [
+    { label: '🔒 Lock', action: 'lock' },
+    { label: '👁 Hide', action: 'hide' },
+    { label: 'M&M', action: 'mm' },
+    { label: '🗑 Remove', action: 'remove' },
+    { label: '📈 Graph', action: 'graph' }
+];
 
-            manageCoinsList.appendChild(row);
+options.forEach(option => {
+    const item = document.createElement('button');
+
+    item.type = 'button';
+    item.className = 'coin-dropdown-item';
+    item.textContent = option.label;
+
+    item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Functionality will be added later.
+        dropdown.classList.add('hidden');
+    });
+
+    dropdown.appendChild(item);
+});
+
+// Toggle dropdown
+menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+
+    document.querySelectorAll('.coin-dropdown').forEach(menu => {
+        if (menu !== dropdown) {
+            menu.classList.add('hidden');
+        }
+    });
+
+    dropdown.classList.toggle('hidden');
+});
+
+coinInfo.appendChild(img);
+coinInfo.appendChild(coinName);
+
+const menuWrapper = document.createElement('div');
+menuWrapper.className = 'coin-menu-wrapper';
+
+menuWrapper.appendChild(menuBtn);
+menuWrapper.appendChild(dropdown);
+
+row.appendChild(coinInfo);
+row.appendChild(menuWrapper);
+
+manageCoinsList.appendChild(row);
         });
 
         if (coins.length === 0) {
