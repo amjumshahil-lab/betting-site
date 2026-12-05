@@ -50,16 +50,21 @@ function initializeFallbackClient() {
       
       // signInWithOAuth - this is what signInWithGoogle() calls
       // The original mock always returned 'Supabase not initialized'
-      // This fallback provides a better experience
+      // This fallback provides a better experience with setup instructions
       signInWithOAuth: async (options) => {
         // Return error in same format as original, but with helpful message
         // The existing script.js code will show this in an alert
         return {
           error: {
-            message: 'Google OAuth sign-in setup required.\n\n' +
+            message: 'Google OAuth sign-in is not configured.\n\n' +
+            'Google Sign-In requires setup in the Supabase Dashboard:\n\n' +
             '1. Go to Supabase Dashboard > Authentication > Providers > Google\n' +
-            '2. Enable Google OAuth and add Client ID/Secret from Google Cloud Console\n' +
-            '3. Configure Authorized Redirect URIs\n\n' +
+            '2. Enable the Google OAuth provider\n' +
+            '3. Add Authorized Redirect URIs (must match your app URL)\n' +
+            '   - For development: http://localhost:PORT/auth/callback\n' +
+            '   - For production: https://yourdomain.com/auth/callback\n' +
+            '4. Add JavaScript origins in the Supabase console\n\n' +
+            'The signInWithOAuth function requires proper Google provider\nconfiguration in Supabase to work.\n\n' +
             'Click OK to close this message.'
           }
         };
