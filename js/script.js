@@ -941,7 +941,7 @@ async function renderUsersList() {
 
     function openAddMoneyToUser(user) {
       if (addMoneyOverlay) addMoneyOverlay.classList.remove('hidden');
-      if (addMoneyUserName) addMoneyUserName.value = user.name + ' (' + user.email + ')';
+      if (addMoneyUserName) addMoneyUserName.value = user.email;
       if (addMoneyCurrentBalance) addMoneyCurrentBalance.value = '₹' + user.balance.toLocaleString('en-IN', {minimumFractionDigits:2});
       if (addMoneyAmount) addMoneyAmount.value = '';
       selectedUserEmail = user.email;
