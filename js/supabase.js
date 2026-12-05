@@ -8,25 +8,22 @@
 const SUPABASE_URL = 'https://taghffstxiwfcoypqeny.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_xyErxo_jJBQGDTU6LQDajg_2Ozkl23Y';
 
-// Initialize Supabase client - try real CDN client first, fall back to compatible mock
-// The real client: <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+// Initialize real Supabase client
+const supabaseLibrary = window.supabase;
 
+if (
+  supabaseLibrary &&
+  typeof supabaseLibrary.createClient === 'function'
+) {
+  window.supabase = supabaseLibrary.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLIC_KEY
+  );
 
-try {
-  // Check if the real Supabase CDN client is available
-  if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
-    // Real Supabase client is loaded - use it
-    window.supabase.client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
-    window.supabase.auth = window.supabase.client.auth;
-    window.supabase.from = window.supabase.client.from;
-    console.log('Real Supabase client initialized via CDN');
-  } else {
-    // No real client loaded - create a fallback compatible with existing code
-    console.warn('Supabase CDN script not loaded, using compatible fallback');
-    initializeFallbackClient();
-  }
-} catch (e) {
-  console.warn('Error initializing Supabase client:', e);
+  console.log('Supabase connected successfully');
+
+} else {
+  console.error('Supabase CDN failed to load');
   initializeFallbackClient();
 }
 
