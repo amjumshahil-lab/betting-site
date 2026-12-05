@@ -857,9 +857,10 @@ document.querySelectorAll('.gear-btn').forEach((btn) => {
         gearDropdown.className = 'gear-dropdown';
 
         gearDropdown.innerHTML = `
-            <div class="gear-dropdown-item">Add Balance</div>
-            <div class="gear-dropdown-item">History</div>
-        `;
+    <div class="gear-dropdown-item">Add Balance</div>
+    <div class="gear-dropdown-item">History</div>
+    <div class="gear-dropdown-item">G history</div>
+`;
 
         const rect = btn.getBoundingClientRect();
 
