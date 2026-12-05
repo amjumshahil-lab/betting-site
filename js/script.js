@@ -2,7 +2,20 @@
    COIN PREDICTION — Supabase Auth + Wallet
    ======================================== */
 
-let currentUser = null;
+/* Google OAuth Redirect URI configuration.
+   This must match the Authorized Redirect URIs set in:
+   - Supabase Dashboard > Authentication > Providers > Google
+   - Google Cloud Console > OAuth 2.0 > Authorized redirect URIs
+   
+   For development: http://localhost:PORT/auth/callback
+   For production: https://yourdomain.com/auth/callback
+*/
+const GOOGLE_REDIRECT_URI = 'http://localhost/auth/callback';
+
+function getGoogleRedirectUri() {
+  // Use the configured redirect URI, or fall back to current location
+  return GOOGLE_REDIRECT_URI;
+}
 
 // ---------- Auth ----------
 async function initAuth() {
