@@ -284,7 +284,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Always save to localStorage as backup
         localStorage.setItem('user_balance', newBal.toString());
 
-        await updateBalance();
+                await updateBalance();
+        await supabase.from('transactions').insert({
+          user_id: currentUser.id, type: 'deposit', amount: amt, status: 'completed'
+        });
+        await renderWalletHistory(document.getElementById('txList'));
         addForm.reset();
         closeAddModal();
       }
@@ -368,7 +372,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Always save to localStorage as backup
         localStorage.setItem('user_balance', newBal.toString());
 
-        await updateBalance();
+               await updateBalance();
+        await supabase.from('transactions').insert({
+          user_id: currentUser.id, type: 'withdraw', amount: amt, status: 'pending'
+        });
+        await renderWalletHistory(document.getElementById('txList'));
         wdForm.reset();
         closeWdModal();
       }
