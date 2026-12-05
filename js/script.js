@@ -991,32 +991,8 @@ const walletLimits = loadWalletLimits();
     if (maxWithdrawWeekInput) maxWithdrawWeekInput.value = walletLimits.maxWithdrawPerWeek;
     if (currentWeekWithdrawInput) currentWeekWithdrawInput.value = walletLimits.currentWeekWithdrawn;
 
-    // Transaction history demo data
-    const walletHistory = [
-      { name: 'Deposit', time: '2 hours ago', amount: 5000, type: 'credit' },
-      { name: 'Withdraw', time: '5 hours ago', amount: -1200, type: 'debit' },
-      { name: 'Deposit', time: '1 day ago', amount: 2000, type: 'credit' },
-      { name: 'Withdraw', time: '2 days ago', amount: -800, type: 'debit' },
-      { name: 'Deposit', time: '3 days ago', amount: 3000, type: 'credit' },
-      { name: 'Withdraw', time: '4 days ago', amount: -500, type: 'debit' },
-    ];
-
-    const txList = document.getElementById('txList');
-    if (txList) {
-      txList.innerHTML = walletHistory.map((tx) => {
-        const sign = tx.type === 'credit' ? '+' : '-';
-        return `
-          <div class="tx-item">
-            <div class="tx-meta">
-              <div class="tx-name">${tx.name}</div>
-              <div class="tx-time">${tx.time}</div>
-            </div>
-            <div class="tx-amount ${tx.type}">${sign}₹${Math.abs(tx.amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</div>
-          </div>
-        `;
-      }).join('');
-    }
-  }
+   
+    await renderWalletHistory(document.getElementById('txList'));
 
   // Highlight active bottom nav based on current page
   document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
@@ -1025,3 +1001,64 @@ const walletLimits = loadWalletLimits();
     else item.classList.remove("active");
   });
 });
+// ---------- Transaction history helpers ----------
+function safeText(value) {
+  const div = document.createElement('div');
+  div.textContent = value == null ? '' : String(value);
+  return div.innerHTML;
+}
+
+function txRowHtml(tx) {
+  const type = String(tx.type || '');
+  const isCredit = type === 'deposit';
+  const when = tx.created_at
+    ? new Date(tx.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+    : '';
+  const label = type.charAt(0).toUpperCase() + type.slice(1);
+  const amount = Number(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+  return `
+    <div class="tx-item">
+      <div class="tx-meta">
+        <div class="tx-name">${safeText(label)}</div>
+        <div class="tx-time">${safeText(when)} · ${safeText(tx.status)}</div>
+      </div>
+      <div class="tx-amount ${isCredit ? 'credit' : 'debit'}">${isCredit ? '+' : '-'}₹${amount}</div>
+    </div>`;
+}
+
+async function renderWalletHistory(el) {
+  if (!el) return;
+  if (!currentUser) {
+    el.innerHTML = '<p class="text-muted">Login to see your transactions.</p>';
+    return;
+  }
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('id', { ascending: false })
+    .limit(50);
+  if (error) {
+    el.innerHTML = '<p class="text-muted">Unable to load transactions.</p>';
+    return;
+  }
+  el.innerHTML = data.length
+    ? data.map(txRowHtml).join('')
+    : '<p class="text-muted">No transactions yet.</p>';
+}
+
+async function openUserHistory(email) {
+  const overlay = document.getElementById('userHistoryOverlay');
+  const list = document.getElementById('userHistoryList');
+  document.getElementById('userHistoryEmail').textContent = email;
+  list.innerHTML = '<p class="text-muted">Loading...</p>';
+  overlay.classList.remove('hidden');
+  const { data, error } = await window.supabase.rpc('admin_user_transactions', { target_email: email });
+  if (error) {
+    list.innerHTML = '<p class="text-muted">Unable to load history.</p>';
+    return;
+  }
+  list.innerHTML = data.length
+    ? data.map(txRowHtml).join('')
+    : '<p class="text-muted">No transactions yet.</p>';
+}
