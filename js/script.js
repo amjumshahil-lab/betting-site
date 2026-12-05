@@ -918,7 +918,15 @@ async function renderUsersList() {
       gearDropdown.style.top = (rect.bottom + 8) + 'px';
 
       document.body.appendChild(gearDropdown);
-
+      gearDropdown.querySelectorAll('.gear-dropdown-item').forEach((item) => {
+        if (item.textContent.trim() === 'History') {
+          item.addEventListener('click', () => {
+            gearDropdown.remove();
+            openUserHistory(selectedUserEmail);
+          });
+        }
+      });
+      
       setTimeout(() => {
 
         document.addEventListener('click', function closeDropdown(e) {
