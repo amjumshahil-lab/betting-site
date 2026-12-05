@@ -1008,7 +1008,8 @@ const walletLimits = loadWalletLimits();
     if (currentWeekWithdrawInput) currentWeekWithdrawInput.value = walletLimits.currentWeekWithdrawn;
 
    
-    await renderWalletHistory(document.getElementById('txList'));
+        await renderWalletHistory(document.getElementById('txList'));
+  }
 
   // Highlight active bottom nav based on current page
   document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
