@@ -1056,7 +1056,7 @@ async function renderWalletHistory(el) {
     .order('id', { ascending: false })
     .limit(50);
   if (error) {
-    el.innerHTML = '<p class="text-muted">Unable to load transactions.</p>';
+    el.innerHTML = '<p class="text-muted">Unable to load transactions: ' + safeText(error.message) + '</p>';
     return;
   }
   el.innerHTML = data.length
