@@ -760,17 +760,146 @@ document.getElementById('saveWalletSettings')
 
 });
 
-    // Demo users data (registered Google accounts)
-    const demoUsers = [
-      { name: 'Rahul Sharma', email: 'rahul.sharma@gmail.com', avatar: 'RS', balance: 12500.00 },
-      { name: 'Priya Patel', email: 'priya.patel@gmail.com', avatar: 'PP', balance: 5400.50 },
-      { name: 'Amit Singh', email: 'amit.singh@gmail.com', avatar: 'AS', balance: 8900.00 },
-      { name: 'Neha Gupta', email: 'neha.gupta@gmail.com', avatar: 'NG', balance: 2300.75 },
-      { name: 'Vikram Rao', email: 'vikram.rao@gmail.com', avatar: 'VR', balance: 15600.00 },
-      { name: 'Sanya Mehta', email: 'sanya.mehta@gmail.com', avatar: 'SM', balance: 3200.00 },
-      { name: 'Karan Verma', email: 'karan.verma@gmail.com', avatar: 'KV', balance: 7800.00 },
-      { name: 'Pooja Nair', email: 'pooja.nair@gmail.com', avatar: 'PN', balance: 4100.25 },
-    ];
+    // Real users loaded from Supabase
+let realUsers = [];
+
+let selectedUserEmail = '';
+let selectedUserCurrentBalance = 0;
+
+const searchUsers = document.getElementById('searchUsers');
+
+if (searchUsers) {
+  searchUsers.addEventListener('input', renderUsersList);
+}
+
+if (manageUsersBtn && manageUsersOverlay) {
+  manageUsersBtn.addEventListener('click', async () => {
+    manageUsersOverlay.classList.remove('hidden');
+    await renderUsersList();
+  });
+}
+
+if (closeManageUsersOverlay && manageUsersOverlay) {
+  closeManageUsersOverlay.addEventListener('click', () => {
+    manageUsersOverlay.classList.add('hidden');
+    document.getElementById('addMoneyToUserOverlay')?.classList.add('hidden');
+  });
+}
+
+manageUsersOverlay?.addEventListener('click', (e) => {
+  if (e.target === manageUsersOverlay) {
+    manageUsersOverlay.classList.add('hidden');
+  }
+});
+
+async function renderUsersList() {
+  if (!usersListItems) return;
+
+  usersListItems.innerHTML = '<p>Loading users...</p>';
+
+  // Check Supabase connection
+  if (!window.supabase || !window.supabase.from) {
+    usersListItems.innerHTML = '<p>Supabase connection unavailable.</p>';
+    return;
+  }
+
+  // Fetch real registered users
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, email, balance')
+    .order('email', { ascending: true });
+
+  if (error) {
+    console.error('Users loading error:', error);
+    usersListItems.innerHTML =
+      '<p>Unable to load users. Check database permissions.</p>';
+    return;
+  }
+
+  realUsers = data || [];
+
+  const searchTerm =
+    searchUsers?.value.trim().toLowerCase() || '';
+
+  const filteredUsers = realUsers.filter(user =>
+    (user.email || '').toLowerCase().includes(searchTerm)
+  );
+
+  if (totalUsersCount) {
+    totalUsersCount.textContent = realUsers.length;
+  }
+
+  if (filteredUsers.length === 0) {
+    usersListItems.innerHTML = '<p>No users found.</p>';
+    return;
+  }
+
+  usersListItems.innerHTML = filteredUsers.map(user => `
+    <div class="user-row" data-email="${user.email}">
+
+      <div class="user-info">
+        <div class="user-email">${user.email || 'No email'}</div>
+      </div>
+
+      <div class="user-balance">
+        ₹${Number(user.balance || 0).toLocaleString('en-IN', {
+          minimumFractionDigits: 2
+        })}
+      </div>
+
+      <div class="user-actions">
+        <button class="gear-btn"
+          data-email="${user.email}">⚙</button>
+      </div>
+
+    </div>
+  `).join('');
+
+  // Gear button handlers
+  document.querySelectorAll('.gear-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+
+      const email = btn.dataset.email;
+      const user = realUsers.find(u => u.email === email);
+
+      if (!user) return;
+
+      selectedUserEmail = user.email;
+      selectedUserCurrentBalance = Number(user.balance || 0);
+
+      document.getElementById('gearDropdown')?.remove();
+
+      const dropdown = document.createElement('div');
+      dropdown.id = 'gearDropdown';
+      dropdown.className = 'gear-dropdown';
+
+      dropdown.innerHTML = `
+        <div class="gear-dropdown-item">Add Balance</div>
+        <div class="gear-dropdown-item">History</div>
+        <div class="gear-dropdown-item">G history</div>
+      `;
+
+      const rect = btn.getBoundingClientRect();
+
+      dropdown.style.position = 'fixed';
+      dropdown.style.zIndex = '10001';
+      dropdown.style.left = (rect.right - 140) + 'px';
+      dropdown.style.top = (rect.bottom + 8) + 'px';
+
+      document.body.appendChild(dropdown);
+
+      setTimeout(() => {
+        document.addEventListener('click', function closeDropdown(e) {
+          if (!dropdown.contains(e.target)) {
+            dropdown.remove();
+            document.removeEventListener('click', closeDropdown);
+          }
+        });
+      }, 50);
+    });
+  });
+}
 
     let selectedUserEmail = '';
     let selectedUserCurrentBalance = 0;
