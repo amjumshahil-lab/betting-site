@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | COIN PREDICTION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Head -->
+  <header class="head">
+    <div class="container flex items-center justify-between">
+      <a href="index.html" class="brand">COIN <span class="accent">PREDICTION</span></a>
+      <nav class="nav-actions">
+        <a href="#" class="nav-btn" aria-label="Sign in with Google">Login with Google</a>
+        <a href="#" class="nav-btn primary" aria-label="Register with Google">Register with Google</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Admin Panel -->
+  <section class="admin-section">
+    <div class="container">
+      <div>
+        <span class="section-label">Admin Panel</span>
+        <h1 class="section-title">Manage Platform</h1>
+      </div>
+
+      <div class="admin-actions">
+        <button class="admin-btn" id="adminManageUsers">
+          <span>Manage Users</span>
+          <span class="arrow">›</span>
+        </button>
+        <button class="admin-btn" id="adminManageCoins">
+          <span>Manage Coins</span>
+          <span class="arrow">›</span>
+        </button>
+        <button class="admin-btn" id="adminWallet">
+          <span>Wallet</span>
+          <span class="arrow">›</span>
+        </button>
+        <button class="admin-btn" id="adminDashboard">
+          <span>Dashboard</span>
+          <span class="arrow">›</span>
+        </button>
+      </div>
+    </div>
+  </section>
+<!-- Dashboard Overlay -->
+<div class="manage-users-overlay hidden dashboard-overlay"
+     id="adminDashboardOverlay">
+
+  <button class="close-coin-detail"
+          id="closeAdminDashboardOverlay">
+
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6L6 18M6 6L18 18"></path>
+    </svg>
+
+  </button>
+
+  <div class="manage-users-page">
+
+    <div class="manage-users-header">
+      <h2 class="coin-detail-name">Dashboard</h2>
+      <span class="text-muted small">Platform Overview</span>
+    </div>
+
+    <div class="admin-actions">
+
+      <button class="admin-btn" data-dashboard-option="GGB">
+        <span>Gross Global Balance (GGB)</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn" data-dashboard-option="GB">
+        <span>Global Balance (GB)</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn" data-dashboard-option="GUB">
+        <span>Gross Users Balance (GUB)</span>
+        <span class="arrow">›</span>
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </a>
+    <a href="wallet.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2" ry="2"></rect><path d="M16 2a8 8 0 0 1 8 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a8 8 0 0 1-8-8z"></path></svg>
+      <span>Wallet</span>
+    </a>
+    <a href="about.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span>About</span>
+    </a>
+  </nav>
+
+  <!-- Manage Users Overlay (full-screen, acts like new page) -->
+  <div class="manage-users-overlay hidden" id="manageUsersOverlay">
+    <button class="close-coin-detail" id="closeManageUsersOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="manage-users-page">
+      
+<div class="manage-users-header">
+    <h2 class="coin-detail-name">Manage Users</h2>
+    <span class="text-muted small">
+        Total users: <span id="totalUsersCount">0</span>
+    </span>
+</div>
+
+<!-- Google Account Search -->
+<div class="form-group mt-24">
+    <input
+        type="search"
+        id="searchUsers"
+        class="form-input"
+        placeholder="Search Google account..."
+    />
+</div>
+      <div class="users-list">
+        <div class="user-list-header">
+          <span class="text-muted">User</span>
+          <span class="text-muted" style="text-align:right">Balance</span>
+        </div>
+        <div class="user-list-items" id="usersListItems">
+          <!-- users injected by JS -->
+        </div>
+      </div>
+
+      <!-- Add Money to User modal -->
+      <div class="modal-overlay hidden" id="addMoneyToUserOverlay">
+        <div class="modal">
+          <div class="modal-title">Add Money to User</div>
+          <div class="form-group">
+            <label class="form-label">User</label>
+            <input type="text" class="form-input" id="addMoneyUserName" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (INR)</label>
+            <input type="number" class="form-input" id="addMoneyAmount" placeholder="0.00" step="0.01" min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Balance</label>
+            <input type="text" class="form-input" id="addMoneyCurrentBalance" readonly />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="cancelAddMoneyToUser">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="confirmAddMoneyToUser">Add Funds</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Wallet Overlay — menu (Limits / Accounts) -->
+  <div class="manage-users-overlay hidden" id="adminWalletOverlay">
+    <button class="close-coin-detail" id="closeAdminWalletOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="manage-users-page">
+      <div class="manage-users-header">
+        <h2 class="coin-detail-name">Wallet</h2>
+        <span class="text-muted small">Deposit &amp; withdrawal controls</span>
+      </div>
+
+      <div class="admin-actions">
+        <button class="admin-btn" id="walletMenuLimits">
+          <span>Limits</span>
+          <span class="arrow">›</span>
+        </button>
+        <button class="admin-btn" id="walletMenuAccounts">
+  <span>Withdrawals</span>
+  <span class="arrow">›</span>
+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Wallet → Limits overlay -->
+  <div class="manage-users-overlay hidden" id="adminLimitsOverlay">
+    <button class="close-coin-detail" id="closeAdminLimitsOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="manage-users-page">
+      <div class="manage-users-header">
+        <h2 class="coin-detail-name">Limits</h2>
+        <span class="text-muted small">Applies to every account</span>
+      </div>
+
+      <div class="card card-pad admin-limits-card">
+
+  <h3 class="text-lg font-bold mb-20">
+    Deposit &amp; Withdrawal Limits
+  </h3>
+
+  <div class="flex flex-col gap-16">
+
+    <div class="flex justify-between items-center">
+      <label class="text-sm font-medium">Minimum Deposit</label>
+      <input type="number" id="adminMinDeposit"
+        class="form-input" style="max-width:140px"
+        min="0" step="1" value="10">
+    </div>
+
+    <div class="flex justify-between items-center">
+      <label class="text-sm font-medium">Maximum Deposit</label>
+      <input type="number" id="adminMaxDeposit"
+        class="form-input" style="max-width:140px"
+        min="0" step="1" value="50000">
+    </div>
+
+    <div class="flex justify-between items-center">
+      <label class="text-sm font-medium">Minimum Withdrawal</label>
+      <input type="number" id="adminMinWithdraw"
+        class="form-input" style="max-width:140px"
+        min="0" step="1" value="100">
+    </div>
+
+    <div class="flex justify-between items-center">
+      <label class="text-sm font-medium">Maximum Withdrawal</label>
+      <input type="number" id="adminMaxWithdraw"
+        class="form-input" style="max-width:140px"
+        min="0" step="1" value="25000">
+    </div>
+
+    <div class="flex justify-between items-center mt-8 pt-8 border-t">
+      <label class="text-sm font-medium text-accent">
+        Maximum Withdrawal per Week
+      </label>
+      <input type="number" id="adminMaxWithdrawWeek"
+        class="form-input font-bold text-accent"
+        style="max-width:140px" min="0" step="1" value="50000">
+    </div>
+
+  </div>
+
+  <button class="btn btn-primary mt-24 w-full"
+    id="saveWalletSettings">
+    Save Settings
+  </button>
+
+</div>
+
+    
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Admin Wallet → Withdrawals overlay -->
+<div class="manage-users-overlay hidden" id="adminAccountsOverlay">
+
+  <button class="close-coin-detail" id="closeAdminAccountsOverlay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+
+  <div class="manage-users-page">
+
+    <div class="manage-users-header">
+      <h2 class="coin-detail-name">Withdrawals</h2>
+      <span class="text-muted small">
+        Manage withdrawal requests
+      </span>
+    </div>
+
+    <!-- Withdrawal Status Tabs -->
+    <div class="admin-actions">
+
+      <button class="admin-btn">
+        <span>Pending</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn">
+        <span>Approved</span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="admin-btn">
+        <span>Rejected</span>
+        <span class="arrow">›</span>
+      </button>
+
+    </div>
+
+    <!-- Withdrawal Requests -->
+    <div class="card card-pad mt-20">
+
+      <h3 class="text-lg font-bold mb-20">
+        Withdrawal Requests
+      </h3>
+
+      <div class="text-center text-muted" style="padding:30px 10px;">
+        <p>No withdrawal requests yet.</p>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+<!-- Manage Coins Overlay -->
+<div class="manage-users-overlay hidden" id="manageCoinsOverlay">
+
+  <button class="close-coin-detail" id="closeManageCoinsOverlay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+
+  <div class="manage-users-page">
+
+    <div class="manage-users-header">
+      <h2 class="coin-detail-name">Manage Coins</h2>
+    </div>
+
+    <!-- Add Coin Button -->
+    <button class="btn btn-primary w-full" id="addCoinBtn">
+      + Add Coin
+    </button>
+
+    <!-- Available Coins -->
+    <div class="manage-coins-list" id="manageCoinsList">
+      <!-- Coins loaded from index.html -->
+    </div>
+
+  </div>
+</div>
+  <!-- Supabase JavaScript Client CDN - Required for Auth -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
