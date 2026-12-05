@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIN PREDICTION | Minimal Trading</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Head -->
+  <header class="head">
+    <div class="container flex items-center justify-between">
+      <div class="brand">COIN <span class="accent">PREDICTION</span></div>
+      <nav class="nav-actions">
+        <a href="#" class="nav-btn" aria-label="Sign in with Google">Login with Google</a>
+        <a href="#" class="nav-btn primary" aria-label="Register with Google">Register with Google</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Coin list -->
+  <section class="coins-section">
+    <div class="container">
+      <div class="flex justify-between items-center mb-8">
+        <div>
+          <span class="section-label" style="font-size:1.1rem; font-weight:700; color:var(--text); letter-spacing:0.02em;">Markets</span>
+        </div>
+      </div>
+
+      <div class="coin-grid">
+        <article class="coin-card" data-coin="META COIN" data-symbol="META" data-price="109245.50" data-change="+2.4%">
+          <div class="coin-logo">
+            <img src="assets/meta_20261129_172821_0000.png" alt="META" />
+          </div>
+          <div class="coin-details">
+            <span class="coin-tag">META</span>
+            <span class="coin-name">META COIN</span>
+          </div>
+        </article>
+
+        <article class="coin-card" data-coin="ALPHA COIN" data-symbol="ALPHA" data-price="3412.80" data-change="-0.8%">
+          <div class="coin-logo">
+            <img src="assets/alfa_20261129_173758_0000.png" alt="ALPHA" />
+          </div>
+          <div class="coin-details">
+            <span class="coin-tag">ALPHA</span>
+            <span class="coin-name">ALPHA COIN</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item active">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </a>
+    <a href="wallet.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2" ry="2"></rect><path d="M16 2a8 8 0 0 1 8 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a8 8 0 0 1-8-8z"></path></svg>
+      <span>Wallet</span>
+    </a>
+    <a href="about.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span>About</span>
+    </a>
+  </nav>
+
+  <!-- Full-screen Coin Detail Overlay (acts like new page) -->
+  <div class="coin-detail-overlay hidden" id="coinDetailOverlay">
+    <button class="close-coin-detail" id="closeCoinDetail">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="coin-detail-page">
+      <div class="coin-detail-page-header">
+        <div class="coin-detail-logo">
+          <div class="coin-detail-logo-img">
+            <img id="detailLogo" src="assets/meta_20261129_172821_0000.png" alt="Logo" />
+          </div>
+          <span id="detailSymbol" class="coin-detail-symbol">META</span>
+        </div>
+        <div class="coin-detail-heading">
+          <h1 id="detailName" class="coin-detail-name">COIN NAME</h1>
+          <div class="coin-detail-price">
+            <span id="detailPrice" class="price-display-inline">\u2014</span>
+            <span id="detailChange" class="price-change">\u2014</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="coin-detail-chart-card card">
+        <div class="card-pad">
+          <div class="chart-placeholder" style="height:340px;">
+            <div class="chart-label">Chart — META COIN</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="coin-detail-actions">
+        <div class="trade-id-badge">
+          <span id="detailTradeId">unique no of trade</span>
+        </div>
+
+        <div class="direction-buttons">
+          <button id="btnDown" class="dir-btn dir-down" data-direction="down">down</button>
+          <button id="btnStable" class="dir-btn dir-stable" data-direction="stable">stable</button>
+          <button id="btnUp" class="dir-btn dir-up" data-direction="up">up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
