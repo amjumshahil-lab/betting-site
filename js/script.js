@@ -760,7 +760,8 @@ document.getElementById('saveWalletSettings')
 
 });
 
-    // Real users loaded from Supabase
+ // ---------- REAL USERS FROM SUPABASE ----------
+
 let realUsers = [];
 
 let selectedUserEmail = '';
@@ -768,10 +769,14 @@ let selectedUserCurrentBalance = 0;
 
 const searchUsers = document.getElementById('searchUsers');
 
+// Search users
 if (searchUsers) {
-  searchUsers.addEventListener('input', renderUsersList);
+  searchUsers.addEventListener('input', () => {
+    renderUsersList();
+  });
 }
 
+// Open Manage Users
 if (manageUsersBtn && manageUsersOverlay) {
   manageUsersBtn.addEventListener('click', async () => {
     manageUsersOverlay.classList.remove('hidden');
@@ -779,6 +784,7 @@ if (manageUsersBtn && manageUsersOverlay) {
   });
 }
 
+// Close Manage Users
 if (closeManageUsersOverlay && manageUsersOverlay) {
   closeManageUsersOverlay.addEventListener('click', () => {
     manageUsersOverlay.classList.add('hidden');
@@ -789,35 +795,44 @@ if (closeManageUsersOverlay && manageUsersOverlay) {
 manageUsersOverlay?.addEventListener('click', (e) => {
   if (e.target === manageUsersOverlay) {
     manageUsersOverlay.classList.add('hidden');
+    document.getElementById('addMoneyToUserOverlay')?.classList.add('hidden');
   }
 });
 
+// Load real users from secure Supabase function
 async function renderUsersList() {
+
   if (!usersListItems) return;
 
   usersListItems.innerHTML = '<p>Loading users...</p>';
 
-  // Check Supabase connection
-  if (!window.supabase || !window.supabase.from) {
+  if (!window.supabase || !window.supabase.rpc) {
     usersListItems.innerHTML = '<p>Supabase connection unavailable.</p>';
     return;
   }
 
-  // Fetch real registered users
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, email, balance')
-    .order('email', { ascending: true });
+  const { data, error } = await window.supabase.rpc('admin_list_users');
 
   if (error) {
-    console.error('Users loading error:', error);
+    console.error('Admin users error:', error);
     usersListItems.innerHTML =
-      '<p>Unable to load users. Check database permissions.</p>';
+      '<p>Unable to load users. Check admin permissions.</p>';
     return;
   }
 
   realUsers = data || [];
 
+  // Sort users alphabetically
+  realUsers.sort((a, b) =>
+    (a.email || '').localeCompare(b.email || '')
+  );
+
+  // Update total users count
+  if (totalUsersCount) {
+    totalUsersCount.textContent = realUsers.length;
+  }
+
+  // Search filter
   const searchTerm =
     searchUsers?.value.trim().toLowerCase() || '';
 
@@ -825,42 +840,47 @@ async function renderUsersList() {
     (user.email || '').toLowerCase().includes(searchTerm)
   );
 
-  if (totalUsersCount) {
-    totalUsersCount.textContent = realUsers.length;
-  }
-
   if (filteredUsers.length === 0) {
     usersListItems.innerHTML = '<p>No users found.</p>';
     return;
   }
 
+  // Display real users
   usersListItems.innerHTML = filteredUsers.map(user => `
-    <div class="user-row" data-email="${user.email}">
+    <div class="user-row" data-email="${user.email || ''}">
 
       <div class="user-info">
-        <div class="user-email">${user.email || 'No email'}</div>
+        <div class="user-email">
+          ${user.email || 'No email'}
+        </div>
       </div>
 
       <div class="user-balance">
         ₹${Number(user.balance || 0).toLocaleString('en-IN', {
-          minimumFractionDigits: 2
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
         })}
       </div>
 
       <div class="user-actions">
         <button class="gear-btn"
-          data-email="${user.email}">⚙</button>
+          data-email="${user.email || ''}">
+          ⚙
+        </button>
       </div>
 
     </div>
   `).join('');
 
-  // Gear button handlers
+  // Gear menu
   document.querySelectorAll('.gear-btn').forEach(btn => {
-    btn.addEventListener('click', e => {
+
+    btn.addEventListener('click', (e) => {
+
       e.stopPropagation();
 
       const email = btn.dataset.email;
+
       const user = realUsers.find(u => u.email === email);
 
       if (!user) return;
@@ -870,11 +890,12 @@ async function renderUsersList() {
 
       document.getElementById('gearDropdown')?.remove();
 
-      const dropdown = document.createElement('div');
-      dropdown.id = 'gearDropdown';
-      dropdown.className = 'gear-dropdown';
+      const gearDropdown = document.createElement('div');
 
-      dropdown.innerHTML = `
+      gearDropdown.id = 'gearDropdown';
+      gearDropdown.className = 'gear-dropdown';
+
+      gearDropdown.innerHTML = `
         <div class="gear-dropdown-item">Add Balance</div>
         <div class="gear-dropdown-item">History</div>
         <div class="gear-dropdown-item">G history</div>
@@ -882,23 +903,31 @@ async function renderUsersList() {
 
       const rect = btn.getBoundingClientRect();
 
-      dropdown.style.position = 'fixed';
-      dropdown.style.zIndex = '10001';
-      dropdown.style.left = (rect.right - 140) + 'px';
-      dropdown.style.top = (rect.bottom + 8) + 'px';
+      gearDropdown.style.position = 'fixed';
+      gearDropdown.style.zIndex = '10001';
+      gearDropdown.style.left = (rect.right - 140) + 'px';
+      gearDropdown.style.right = 'auto';
+      gearDropdown.style.top = (rect.bottom + 8) + 'px';
 
-      document.body.appendChild(dropdown);
+      document.body.appendChild(gearDropdown);
 
       setTimeout(() => {
+
         document.addEventListener('click', function closeDropdown(e) {
-          if (!dropdown.contains(e.target)) {
-            dropdown.remove();
+
+          if (!gearDropdown.contains(e.target)) {
+            gearDropdown.remove();
             document.removeEventListener('click', closeDropdown);
           }
+
         });
+
       }, 50);
+
     });
+
   });
+
 }
 
     let selectedUserEmail = '';
@@ -1043,7 +1072,7 @@ document.body.appendChild(gearDropdown);
         if (!isNaN(amt) && amt > 0) {
           const newBal = selectedUserCurrentBalance + amt;
           selectedUserCurrentBalance = newBal;
-          const user = demoUsers.find(u => u.email === selectedUserEmail);
+          const user = realUsers.find(u => u.email === selectedUserEmail);
           if (user) user.balance = newBal;
           alert('₹' + amt.toLocaleString('en-IN') + ' added to ' + selectedUserEmail + '. New balance: ₹' + newBal.toLocaleString('en-IN', {minimumFractionDigits:2}));
           addMoneyOverlay.classList.add('hidden');
