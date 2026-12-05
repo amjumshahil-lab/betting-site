@@ -74,14 +74,6 @@ function updateAuthUI() {
   }
 }
 
-const GOOGLE_REDIRECT_URI = window.location.origin + '/auth/callback';
-
-// Helper function to get proper redirect URI for Google OAuth
-function getGoogleRedirectUri() {
-  // Use the explicit redirect URI if defined, otherwise fall back to location
-  return GOOGLE_REDIRECT_URI;
-}
-
 async function signInWithGoogle() {
   // Check if we have a real Supabase client initialized
   if (window.supabase && window.supabase.auth && window.supabase.auth.signInWithOAuth) {
