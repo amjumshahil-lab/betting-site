@@ -10,7 +10,7 @@ const SUPABASE_PUBLIC_KEY = 'sb_publishable_xyErxo_jJBQGDTU6LQDajg_2Ozkl23Y';
 
 // Initialize Supabase client - try real CDN client first, fall back to compatible mock
 // The real client: <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
-window.supabase = {};
+
 
 try {
   // Check if the real Supabase CDN client is available
