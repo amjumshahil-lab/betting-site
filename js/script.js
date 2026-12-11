@@ -251,8 +251,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (wdBtn) wdBtn.addEventListener("click", (e) => {
     e.preventDefault();
     if (!requireLogin()) return;
+
+    const limits = loadWalletLimits();
+
+    const amountInput = document.getElementById("withdrawAmount");
+    const hint = document.getElementById("withdrawLimitsHint");
+
+    if (amountInput) {
+        amountInput.min = limits.minWithdraw;
+        amountInput.max = limits.maxWithdraw;
+    }
+
+    if (hint) {
+        hint.textContent =
+            `Minimum: ${fmt(limits.minWithdraw)} | Maximum: ${fmt(limits.maxWithdraw)}`;
+    }
+
     openWd();
-  });
+});
   if (closeWd) closeWd.addEventListener("click", closeWdModal);
   if (cancelWd) cancelWd.addEventListener("click", closeWdModal);
 
@@ -266,8 +282,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     wdForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!requireLogin()) return;
-      const amt = parseFloat(document.getElementById("withdrawAmount").value);
-      if (isNaN(amt) || amt <= 0) return;
+     const amt = parseFloat(
+    document.getElementById("withdrawAmount").value
+);
+
+const limits = loadWalletLimits();
+
+if (!Number.isFinite(amt) || amt <= 0) {
+    alert("Please enter a valid withdrawal amount.");
+    return;
+}
+
+if (amt < limits.minWithdraw) {
+    alert(`Minimum withdrawal is ${fmt(limits.minWithdraw)}.`);
+    return;
+}
+
+if (amt > limits.maxWithdraw) {
+    alert(`Maximum withdrawal is ${fmt(limits.maxWithdraw)}.`);
+    return;
+}
 
       const { error } = await supabase.rpc('withdraw_money', { p_amount: amt });
       if (error) {
