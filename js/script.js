@@ -618,7 +618,7 @@ const adminLimitsOverlay = document.getElementById('adminLimitsOverlay');
 const adminAccountsOverlay = document.getElementById('adminAccountsOverlay');
 
 // Open Wallet overlay
-adminWalletBtn.addEventListener('click', () => {
+adminWalletBtn?.addEventListener('click', () => {
     adminWalletOverlay.classList.remove('hidden');
 });
 
@@ -629,7 +629,7 @@ document.getElementById('closeAdminWalletOverlay')
 });
 
 // Open Limits
-walletMenuLimits.addEventListener('click', async () => {
+walletMenuLimits?.addEventListener('click', async () => {
 
     const { data, error } = await supabase
         .from('wallet_settings')
@@ -657,7 +657,7 @@ walletMenuLimits.addEventListener('click', async () => {
 });
 
 // Open Accounts
-walletMenuAccounts.addEventListener('click', () => {
+walletMenuAccounts?.addEventListener('click', () => {
 
     adminWalletOverlay.classList.add('hidden');
 
