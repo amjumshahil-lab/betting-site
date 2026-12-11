@@ -297,20 +297,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("withdrawAmount").value
 );
 
-const limits = loadWalletLimits();
-
 if (!Number.isFinite(amt) || amt <= 0) {
     alert("Please enter a valid withdrawal amount.");
     return;
 }
 
-if (amt < limits.minWithdraw) {
-    alert(`Minimum withdrawal is ${fmt(limits.minWithdraw)}.`);
+const { data: limits, error: limitsError } = await supabase
+    .from('wallet_settings')
+    .select('min_withdraw, max_withdraw, weekly_withdraw_limit')
+    .eq('id', 1)
+    .single();
+
+if (limitsError) {
+    alert("Unable to verify withdrawal limits.");
+    console.error(limitsError);
     return;
 }
 
-if (amt > limits.maxWithdraw) {
-    alert(`Maximum withdrawal is ${fmt(limits.maxWithdraw)}.`);
+if (amt < Number(limits.min_withdraw)) {
+    alert(`Minimum withdrawal is ₹${limits.min_withdraw}.`);
+    return;
+}
+
+if (amt > Number(limits.max_withdraw)) {
+    alert(`Maximum withdrawal is ₹${limits.max_withdraw}.`);
     return;
 }
 
