@@ -736,9 +736,7 @@ document.getElementById('closeAdminAccountsOverlay')
         return;
     }
 
-    alert('Wallet settings saved successfully!');
-
-});
+  alert('Wallet settings saved successfully!');
 
 });
 
