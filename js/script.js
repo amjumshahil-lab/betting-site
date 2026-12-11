@@ -248,26 +248,37 @@ document.addEventListener("DOMContentLoaded", async () => {
   function openWd() { if (wdModal) wdModal.classList.add("open"); }
   function closeWdModal() { if (wdModal) wdModal.classList.remove("open"); }
 
-  if (wdBtn) wdBtn.addEventListener("click", (e) => {
+  if (wdBtn) wdBtn.addEventListener("click", async (e) => {
+
     e.preventDefault();
+
     if (!requireLogin()) return;
 
-    const limits = loadWalletLimits();
+    const { data, error } = await supabase
+        .from('wallet_settings')
+        .select('min_withdraw, max_withdraw, weekly_withdraw_limit')
+        .eq('id', 1)
+        .single();
+
+    if (error) {
+        alert('Unable to load withdrawal limits.');
+        return;
+    }
 
     const amountInput = document.getElementById("withdrawAmount");
-    const hint = document.getElementById("withdrawLimitsHint");
 
-    if (amountInput) {
-        amountInput.min = limits.minWithdraw;
-        amountInput.max = limits.maxWithdraw;
-    }
+    amountInput.min = data.min_withdraw;
+    amountInput.max = data.max_withdraw;
+
+    const hint = document.getElementById("withdrawLimitsHint");
 
     if (hint) {
         hint.textContent =
-            `Minimum: ${fmt(limits.minWithdraw)} | Maximum: ${fmt(limits.maxWithdraw)}`;
+            `Minimum: ₹${data.min_withdraw} | Maximum: ₹${data.max_withdraw} | Weekly limit: ₹${data.weekly_withdraw_limit}`;
     }
 
     openWd();
+
 });
   if (closeWd) closeWd.addEventListener("click", closeWdModal);
   if (cancelWd) cancelWd.addEventListener("click", closeWdModal);
@@ -618,23 +629,29 @@ document.getElementById('closeAdminWalletOverlay')
 });
 
 // Open Limits
-walletMenuLimits.addEventListener('click', () => {
+walletMenuLimits.addEventListener('click', async () => {
 
-    // Load previously saved limits
-    const limits = loadWalletLimits();
+    const { data, error } = await supabase
+        .from('wallet_settings')
+        .select('*')
+        .eq('id', 1)
+        .single();
 
-    document.getElementById('adminMinDeposit').value = limits.minDeposit;
-    document.getElementById('adminMaxDeposit').value = limits.maxDeposit;
+    if (error) {
+        alert('Could not load wallet settings: ' + error.message);
+        return;
+    }
 
-    document.getElementById('adminMinWithdraw').value = limits.minWithdraw;
-    document.getElementById('adminMaxWithdraw').value = limits.maxWithdraw;
+    document.getElementById('adminMinDeposit').value = data.min_deposit;
+    document.getElementById('adminMaxDeposit').value = data.max_deposit;
 
-    document.getElementById('adminMaxWithdrawWeek').value = limits.maxWithdrawPerWeek;
+    document.getElementById('adminMinWithdraw').value = data.min_withdraw;
+    document.getElementById('adminMaxWithdraw').value = data.max_withdraw;
 
-    
+    document.getElementById('adminMaxWithdrawWeek').value =
+        data.weekly_withdraw_limit;
 
     adminWalletOverlay.classList.add('hidden');
-
     adminLimitsOverlay.classList.remove('hidden');
 
 });
@@ -662,41 +679,66 @@ document.getElementById('closeAdminAccountsOverlay')
 
     // ---------- SAVE WALLET LIMITS ----------
 
-document.getElementById('saveWalletSettings')
-.addEventListener('click', () => {
+
+
+    document.getElementById('saveWalletSettings')
+.addEventListener('click', async () => {
 
     const limits = {
+        id: 1,
 
-        minDeposit: Number(document.getElementById('adminMinDeposit').value),
+        min_deposit: Number(
+            document.getElementById('adminMinDeposit').value
+        ),
 
-        maxDeposit: Number(document.getElementById('adminMaxDeposit').value),
+        max_deposit: Number(
+            document.getElementById('adminMaxDeposit').value
+        ),
 
-        minWithdraw: Number(document.getElementById('adminMinWithdraw').value),
+        min_withdraw: Number(
+            document.getElementById('adminMinWithdraw').value
+        ),
 
-        maxWithdraw: Number(document.getElementById('adminMaxWithdraw').value),
+        max_withdraw: Number(
+            document.getElementById('adminMaxWithdraw').value
+        ),
 
-        maxWithdrawPerWeek: Number(document.getElementById('adminMaxWithdrawWeek').value),
+        weekly_withdraw_limit: Number(
+            document.getElementById('adminMaxWithdrawWeek').value
+        ),
 
-        currentWeekWithdrawn: loadWalletLimits().currentWeekWithdrawn
-
+        updated_at: new Date().toISOString()
     };
 
-    // Validate amounts
-    if (Object.values(limits).some(value => !Number.isFinite(value) || value < 0)) {
+    if (Object.values(limits).some(value =>
+        typeof value === 'number' &&
+        (!Number.isFinite(value) || value < 0)
+    )) {
         alert('Please enter valid amounts.');
         return;
     }
 
-    if (limits.minDeposit > limits.maxDeposit ||
-        limits.minWithdraw > limits.maxWithdraw) {
-        alert('Minimum limit cannot exceed maximum limit.');
+    if (
+        limits.min_deposit > limits.max_deposit ||
+        limits.min_withdraw > limits.max_withdraw ||
+        limits.weekly_withdraw_limit < limits.min_withdraw
+    ) {
+        alert('Please check your wallet limits.');
         return;
     }
 
-    // Save settings
-    saveWalletLimits(limits);
+    const { error } = await supabase
+        .from('wallet_settings')
+        .upsert(limits, { onConflict: 'id' });
+
+    if (error) {
+        alert('Failed to save settings: ' + error.message);
+        return;
+    }
 
     alert('Wallet settings saved successfully!');
+
+});
 
 });
 
