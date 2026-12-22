@@ -1610,3 +1610,5 @@ input:focus-visible,
 .coin-card-locked { opacity:.65; cursor:not-allowed; position:relative; }
 .coin-lock-label { display:inline-block; margin-left:12px; color:var(--down); font-size:.75rem; font-weight:700; }
 @media(max-width:640px) { .manage-coin-row { gap:8px; } .manage-coin-left { gap:8px; flex-wrap:wrap; } .manage-coin-info { gap:9px; } .manage-coin-info img { width:36px; height:36px; } }
+#addCoinModal { z-index: 10000; }
+#addCoinBtn { flex: 0 0 auto; }
