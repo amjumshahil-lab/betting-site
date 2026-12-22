@@ -1,0 +1,1176 @@
+/* ========================================
+   COIN PREDICTION — Supabase Auth + Wallet
+   ======================================== */
+
+/* Google OAuth returns users to the published GitHub Pages site.
+   The Google -> Supabase callback URL is configured in Supabase and Google Cloud.
+*/
+const GOOGLE_REDIRECT_URI = 'https://amjumshahil-lab.github.io/betting-site/';
+
+function getGoogleRedirectUri() {
+  return GOOGLE_REDIRECT_URI;
+}
+
+// ---------- Auth ----------
+async function initAuth() {
+  const { data } = await supabase.auth.getSession();
+  currentUser = data.session ? data.session.user : null;
+  updateAuthUI();
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    currentUser = session ? session.user : null;
+    updateAuthUI();
+  });
+}
+
+function updateAuthUI() {
+  const navActions = document.querySelector('.nav-actions');
+  if (!navActions) return;
+
+  // Remove old buttons if any
+  const oldBtns = navActions.querySelectorAll('.auth-btn');
+  oldBtns.forEach(b => b.remove());
+
+  if (currentUser) {
+    // Logged in: show user email + Logout, hide Login/Register
+    const userBtn = document.createElement('button');
+    userBtn.type = 'button';
+    userBtn.className = 'nav-btn auth-btn';
+    userBtn.textContent = currentUser.email ? currentUser.email + ' (Switch account)' : 'Account';
+    userBtn.title = 'Tap to sign out and switch account';
+    userBtn.style.background = 'var(--surface-elev)';
+    userBtn.style.color = 'var(--text)';
+    userBtn.style.border = '1px solid var(--border)';
+    userBtn.style.borderRadius = '8px';
+    userBtn.style.padding = '8px 16px';
+    userBtn.style.fontSize = '0.85rem';
+    userBtn.style.fontWeight = '500';
+    userBtn.onclick = signOut;
+
+    const sep = document.createTextNode('  ');
+
+    navActions.appendChild(sep);
+    navActions.appendChild(userBtn);
+
+    // Hide original Login/Register links
+    const links = navActions.querySelectorAll('a.nav-btn');
+    links.forEach(l => l.style.display = 'none');
+  } else {
+    // Logged out: Login + Register both go directly to Google OAuth
+    const links = navActions.querySelectorAll('a.nav-btn');
+    links.forEach(l => {
+      l.style.display = '';
+      l.onclick = (e) => {
+        e.preventDefault();
+        signInWithGoogle();
+      };
+    });
+  }
+}
+
+async function signInWithGoogle() {
+  // Check if we have a real Supabase client initialized
+  if (window.supabase && window.supabase.auth && window.supabase.auth.signInWithOAuth) {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: getGoogleRedirectUri()
+        }
+      });
+      if (error) alert(error.message);
+    } catch (err) {
+      alert('Authentication error: ' + err.message);
+    }
+  } else {
+    alert('Supabase client not initialized. Please ensure the Supabase CDN script is loaded.');
+  }
+}
+
+async function signOut() {
+  if (!confirm('Are you sure you want to sign out?')) return;
+  await supabase.auth.signOut();
+  currentUser = null;
+  updateAuthUI();
+  window.location.href = 'index.html';
+}
+
+// ---------- Wallet / Balance ----------
+let balance = 0;
+
+const fmt = (n) => new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(n);
+
+// ---------- Wallet limits (shared by wallet.html + admin.html) ----------
+// Admin edits these on the admin page; wallet.html reads the same values.
+const WALLET_LIMITS_KEY = "cp_wallet_limits";
+
+const DEFAULT_WALLET_LIMITS = {
+  minDeposit: 10,
+  maxDeposit: 50000,
+  minWithdraw: 100,
+  maxWithdraw: 25000,
+  maxWithdrawPerWeek: 50000,
+  currentWeekWithdrawn: 12500,
+};
+
+function loadWalletLimits() {
+  const limits = { ...DEFAULT_WALLET_LIMITS };
+  try {
+    const raw = localStorage.getItem(WALLET_LIMITS_KEY);
+    if (!raw) return limits;
+    const saved = JSON.parse(raw) || {};
+    Object.keys(DEFAULT_WALLET_LIMITS).forEach((key) => {
+      const value = Number(saved[key]);
+      if (Number.isFinite(value) && value >= 0) limits[key] = value;
+    });
+  } catch (err) {
+    // Corrupt/unavailable storage — fall back to defaults.
+  }
+  return limits;
+}
+
+function saveWalletLimits(limits) {
+  try {
+    localStorage.setItem(WALLET_LIMITS_KEY, JSON.stringify(limits));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+async function updateBalance() {
+  const els = document.querySelectorAll("#balanceValue, #availBalance");
+  if (els.length === 0) return;
+
+  balance = 0;
+  if (currentUser && supabase && supabase.from) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('balance')
+      .eq('id', currentUser.id)
+      .single();
+    if (error) console.error('Balance load error:', error);
+    else balance = Number(data.balance) || 0;
+  }
+
+  els.forEach((el) => {
+    el.textContent = fmt(balance);
+  });
+}
+
+// ---------- Require login ----------
+function requireLogin() {
+  if (!currentUser) {
+    // Show login prompt with better feedback
+    const confirmed = confirm("You need to login with Google first. Would you like to sign in now?\n\n" + 
+      (window.supabase && window.supabase.auth 
+        ? "Click OK to sign in with Google"
+        : "Supabase client not initialized - login may not work"));
+    if (confirmed) {
+      signInWithGoogle();
+    }
+    return !currentUser; // Return true if still not logged in
+  }
+  return true;
+}
+
+// ---------- Show login prompt ----------
+function showLoginPrompt() {
+  const confirmed = confirm("You need to login with Google first. Would you like to sign in now?");
+  if (confirmed) {
+    signInWithGoogle();
+  }
+}
+
+// ---------- Page load ----------
+document.addEventListener("DOMContentLoaded", async () => {
+  // Current file name, e.g. "wallet.html" (used for page-specific setup below).
+  const page = window.location.pathname.split("/").pop() || "index.html";
+
+  await initAuth();
+  await updateBalance();
+
+  // --- Add money ---
+  const addModal = document.getElementById("addModal");
+  const addBtn = document.getElementById("addMoneyBtn");
+  const closeAdd = document.getElementById("closeAddModal");
+  const cancelAdd = document.getElementById("cancelAdd");
+  const addForm = document.getElementById("addForm");
+
+  function openAdd() { if (addModal) addModal.classList.add("open"); }
+  function closeAddModal() { if (addModal) addModal.classList.remove("open"); }
+
+  // Always read deposit limits from the same Supabase row used by the admin panel.
+  async function loadDepositLimits() {
+    const { data, error } = await supabase
+      .from('wallet_settings')
+      .select('min_deposit, max_deposit')
+      .eq('id', 1)
+      .single();
+
+    if (error || !data) {
+      console.error('Deposit limits load error:', error);
+      alert('Unable to load deposit limits. Please try again.');
+      return null;
+    }
+
+    const min = Number(data.min_deposit);
+    const max = Number(data.max_deposit);
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min) {
+      console.error('Invalid deposit limits returned by wallet_settings:', data);
+      alert('Deposit limits are not configured correctly. Please contact support.');
+      return null;
+    }
+
+    const amountInput = document.getElementById('addAmount');
+    const hint = document.getElementById('depositLimitsHint');
+    if (amountInput) {
+      amountInput.min = String(min);
+      amountInput.max = String(max);
+    }
+    if (hint) hint.textContent = `Minimum deposit: ₹${min} | Maximum deposit: ₹${max}`;
+    return { min, max };
+  }
+
+  if (addBtn) addBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (!requireLogin()) return;
+    const limits = await loadDepositLimits();
+    if (!limits) return;
+    openAdd();
+  });
+  if (closeAdd) closeAdd.addEventListener("click", closeAddModal);
+  if (cancelAdd) cancelAdd.addEventListener("click", closeAddModal);
+
+  if (addModal) {
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+  }
+
+  if (addForm) {
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireLogin()) return;
+      const amt = Number(document.getElementById("addAmount").value);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        alert('Please enter a valid deposit amount.');
+        return;
+      }
+
+      // Re-fetch immediately before the transaction so changed admin limits apply.
+      const limits = await loadDepositLimits();
+      if (!limits) return;
+      if (amt < limits.min) {
+        alert(`Minimum deposit is ₹${limits.min}.`);
+        return;
+      }
+      if (amt > limits.max) {
+        alert(`Maximum deposit is ₹${limits.max}.`);
+        return;
+      }
+
+      const { error } = await supabase.rpc('deposit_money', { p_amount: amt });
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      await updateBalance();
+      await renderWalletHistory(document.getElementById('txList'));
+      addForm.reset();
+      closeAddModal();
+    });
+  }
+
+  // --- Withdraw money ---
+  const wdModal = document.getElementById("withdrawModal");
+  const wdBtn = document.getElementById("withdrawMoneyBtn");
+  const closeWd = document.getElementById("closeWithdrawModal");
+  const cancelWd = document.getElementById("cancelWithdraw");
+  const wdForm = document.getElementById("withdrawForm");
+
+  function openWd() { if (wdModal) wdModal.classList.add("open"); }
+  function closeWdModal() { if (wdModal) wdModal.classList.remove("open"); }
+
+  if (wdBtn) wdBtn.addEventListener("click", async (e) => {
+
+    e.preventDefault();
+
+    if (!requireLogin()) return;
+
+    const { data, error } = await supabase
+        .from('wallet_settings')
+        .select('min_withdraw, max_withdraw, weekly_withdraw_limit')
+        .eq('id', 1)
+        .single();
+
+    if (error) {
+        alert('Unable to load withdrawal limits.');
+        return;
+    }
+
+    const amountInput = document.getElementById("withdrawAmount");
+
+    amountInput.min = data.min_withdraw;
+    amountInput.max = data.max_withdraw;
+
+    const hint = document.getElementById("withdrawLimitsHint");
+
+    if (hint) {
+        hint.textContent =
+            `Minimum: ₹${data.min_withdraw} | Maximum: ₹${data.max_withdraw} | Weekly limit: ₹${data.weekly_withdraw_limit}`;
+    }
+
+    openWd();
+
+});
+  if (closeWd) closeWd.addEventListener("click", closeWdModal);
+  if (cancelWd) cancelWd.addEventListener("click", closeWdModal);
+
+  if (wdModal) {
+    wdModal.addEventListener("click", (e) => {
+      if (e.target === wdModal) closeWdModal();
+    });
+  }
+
+  if (wdForm) {
+    wdForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!requireLogin()) return;
+     const amt = parseFloat(
+    document.getElementById("withdrawAmount").value
+);
+
+if (!Number.isFinite(amt) || amt <= 0) {
+    alert("Please enter a valid withdrawal amount.");
+    return;
+}
+
+const { data: limits, error: limitsError } = await supabase
+    .from('wallet_settings')
+    .select('min_withdraw, max_withdraw, weekly_withdraw_limit')
+    .eq('id', 1)
+    .single();
+
+if (limitsError) {
+    alert("Unable to verify withdrawal limits.");
+    console.error(limitsError);
+    return;
+}
+
+if (amt < Number(limits.min_withdraw)) {
+    alert(`Minimum withdrawal is ₹${limits.min_withdraw}.`);
+    return;
+}
+
+if (amt > Number(limits.max_withdraw)) {
+    alert(`Maximum withdrawal is ₹${limits.max_withdraw}.`);
+    return;
+}
+
+      const { error } = await supabase.rpc('withdraw_money', { p_amount: amt });
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      await updateBalance();
+      await renderWalletHistory(document.getElementById('txList'));
+      wdForm.reset();
+      closeWdModal();
+    });
+  }
+
+  // ---------- Coin tap → open full-screen detail ----------
+  const coinGrid = document.getElementById('homeCoinGrid') || document.querySelector('.coin-grid');
+  const coinDetailOverlay = document.getElementById('coinDetailOverlay');
+  const closeCoinDetail = document.getElementById('closeCoinDetail');
+
+  // The open overlay's trade context (id + market snapshot).
+  let activeTrade = null;
+
+  function makeTradeId() {
+    const stamp = Date.now().toString(36).toUpperCase();
+    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return "TRD-" + stamp + "-" + rand;
+  }
+
+  coinGrid?.addEventListener("click", (event) => {
+    const card = event.target.closest('.coin-card');
+    if (!card || card.dataset.locked === 'true') return;
+    const logoImg = card.querySelector(".coin-logo img");
+    openCoinDetail({
+      name: card.getAttribute("data-coin") || "",
+      symbol: card.getAttribute("data-symbol") || "",
+      price: card.getAttribute("data-price") || "",
+      change: card.getAttribute("data-change") || "",
+      logo: logoImg ? logoImg.getAttribute("src") : "",
+    });
+  });
+
+  // Coins are stored in Supabase so changes made in the admin page appear on home.
+  async function loadHomeCoins() {
+    if (!coinGrid) return;
+    const { data, error } = await supabase.from('coins')
+      .select('id,name,symbol,logo_url,price,change,is_locked,is_hidden')
+      .order('created_at', { ascending: true });
+    if (error) {
+      console.error('Home coins load error:', error);
+      coinGrid.innerHTML = '<p class="text-muted">Unable to load coins. Check the coins table setup in Supabase.</p>';
+      return;
+    }
+    coinGrid.innerHTML = '';
+    (data || []).filter(coin => !coin.is_hidden).forEach(coin => {
+      const card = document.createElement('article');
+      card.className = 'coin-card' + (coin.is_locked ? ' coin-card-locked' : '');
+      card.dataset.coin = coin.name;
+      card.dataset.symbol = coin.symbol;
+      card.dataset.price = coin.price || '—';
+      card.dataset.change = coin.change || '—';
+      card.dataset.locked = String(!!coin.is_locked);
+      const logo = document.createElement('div'); logo.className = 'coin-logo';
+      const img = document.createElement('img'); img.src = coin.logo_url; img.alt = coin.symbol;
+      logo.appendChild(img);
+      const details = document.createElement('div'); details.className = 'coin-details';
+      const symbol = document.createElement('span'); symbol.className = 'coin-tag'; symbol.textContent = coin.symbol;
+      const name = document.createElement('span'); name.className = 'coin-name'; name.textContent = coin.name;
+      details.append(symbol, name);
+      card.append(logo, details);
+      if (coin.is_locked) {
+        const locked = document.createElement('span'); locked.className = 'coin-lock-label'; locked.textContent = 'Locked';
+        card.appendChild(locked);
+      }
+      coinGrid.appendChild(card);
+    });
+    if (!data || data.filter(coin => !coin.is_hidden).length === 0) {
+      coinGrid.innerHTML = '<p class="text-muted">No coins available.</p>';
+    }
+  }
+  if (page === 'index.html' || page === '') loadHomeCoins();
+
+  function openCoinDetail(coin) {
+    const detail = coinDetailOverlay;
+    if (!detail) return;
+
+    activeTrade = {
+      id: makeTradeId(),
+      name: coin.name,
+      symbol: coin.symbol,
+      price: coin.price,
+      change: coin.change,
+    };
+
+    const title = detail.querySelector(".coin-detail-name");
+    const symbolEl = detail.querySelector(".coin-detail-symbol");
+    const logoEl = document.getElementById("detailLogo");
+    const priceEl = document.getElementById("detailPrice");
+    const changeEl = document.getElementById("detailChange");
+    const tradeIdEl = document.getElementById("detailTradeId");
+    const chartLabel = detail.querySelector(".chart-label");
+
+    if (title) title.textContent = coin.name;
+    if (symbolEl) symbolEl.textContent = coin.symbol;
+    if (logoEl && coin.logo) logoEl.src = coin.logo;
+    if (priceEl) priceEl.textContent = coin.price ? fmt(Number(coin.price)) : "\u2014";
+
+    if (changeEl) {
+      changeEl.textContent = coin.change || "\u2014";
+      changeEl.classList.remove("up", "down");
+      if (coin.change) {
+        changeEl.classList.add(coin.change.trim().startsWith("-") ? "down" : "up");
+      }
+    }
+
+    if (tradeIdEl) tradeIdEl.textContent = activeTrade.id;
+    if (chartLabel) chartLabel.textContent = "Chart \u2014 " + (coin.name || coin.symbol);
+
+    detail.classList.remove("hidden");
+    const pageEl = detail.querySelector(".coin-detail-page");
+    if (pageEl) pageEl.scrollTop = 0;
+  }
+
+  // up / stable / down \u2014 requires a signed-in account.
+  document.querySelectorAll(".direction-buttons .dir-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!activeTrade) return;
+      if (!requireLogin()) return;
+
+      const direction = btn.getAttribute("data-direction") || "";
+      const label = direction
+        ? direction.charAt(0).toUpperCase() + direction.slice(1)
+        : "Prediction";
+      const price = activeTrade.price ? fmt(Number(activeTrade.price)) : "n/a";
+
+      // TODO: persist to a `trades` table once that schema exists.
+      alert(
+        label +
+          " " +
+          activeTrade.name +
+          " (" +
+          activeTrade.symbol +
+          ") at " +
+          price +
+          "\nTrade ID: " +
+          activeTrade.id
+      );
+    });
+  });
+
+  if (closeCoinDetail) {
+    closeCoinDetail.addEventListener('click', () => {
+      coinDetailOverlay.classList.add('hidden');
+    });
+  }
+
+  // Close on outside click (only on overlay background)
+  coinDetailOverlay?.addEventListener('click', (e) => {
+    if (e.target === coinDetailOverlay) {
+      coinDetailOverlay.classList.add('hidden');
+    }
+  });
+
+  // ---------- Admin: Manage Users Overlay ----------
+  const currentPath = window.location.pathname;
+  const isAdminPage = currentPath.includes('admin.html') || currentPath.endsWith('/admin') || currentPath === '/admin';
+
+  if (isAdminPage) {
+    // ---------- MANAGE COINS OVERLAY ----------
+const manageCoinsBtn = document.getElementById('adminManageCoins');
+const manageCoinsOverlay = document.getElementById('manageCoinsOverlay');
+const closeManageCoinsBtn = document.getElementById('closeManageCoinsOverlay');
+const manageCoinsList = document.getElementById('manageCoinsList');
+const addCoinBtn = document.getElementById('addCoinBtn');
+const addCoinModal = document.getElementById('addCoinModal');
+const addCoinForm = document.getElementById('addCoinForm');
+const logoInput = document.getElementById('newCoinLogo');
+const logoPreview = document.getElementById('newCoinLogoPreview');
+
+manageCoinsBtn?.addEventListener('click', () => {
+  manageCoinsOverlay?.classList.remove('hidden');
+  loadManageCoins();
+});
+closeManageCoinsBtn?.addEventListener('click', () => manageCoinsOverlay?.classList.add('hidden'));
+manageCoinsOverlay?.addEventListener('click', e => {
+  if (e.target === manageCoinsOverlay) manageCoinsOverlay.classList.add('hidden');
+});
+function closeCoinForm() {
+  addCoinModal?.classList.remove('open');
+  addCoinModal?.setAttribute('aria-hidden', 'true');
+}
+addCoinBtn?.addEventListener('click', () => {
+  addCoinForm?.reset();
+  logoPreview?.classList.add('hidden');
+  addCoinModal?.classList.add('open');
+  addCoinModal?.setAttribute('aria-hidden', 'false');
+});
+document.getElementById('closeAddCoinModal')?.addEventListener('click', closeCoinForm);
+document.getElementById('cancelAddCoin')?.addEventListener('click', closeCoinForm);
+addCoinModal?.addEventListener('click', e => { if (e.target === addCoinModal) closeCoinForm(); });
+logoInput?.addEventListener('change', () => {
+  const file = logoInput.files?.[0];
+  if (!file) { logoPreview?.classList.add('hidden'); return; }
+  if (file.size > 2 * 1024 * 1024) {
+    alert('Logo must be 2 MB or smaller.'); logoInput.value = ''; logoPreview?.classList.add('hidden'); return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => { logoPreview.src = reader.result; logoPreview.classList.remove('hidden'); };
+  reader.readAsDataURL(file);
+});
+
+addCoinForm?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('newCoinName').value.trim();
+  const symbol = document.getElementById('newCoinSymbol').value.trim().toUpperCase();
+  const file = logoInput.files?.[0];
+  if (!name || !symbol || !file) { alert('Please enter the name, symbol and logo.'); return; }
+  if (file.size > 2 * 1024 * 1024) { alert('Logo must be 2 MB or smaller.'); return; }
+  const saveBtn = document.getElementById('saveNewCoin');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
+  try {
+    const logoUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read logo file.'));
+      reader.readAsDataURL(file);
+    });
+    const { error } = await supabase.from('coins').insert({
+      name, symbol, logo_url: logoUrl, is_locked: false, is_hidden: false
+    });
+    if (error) throw error;
+    closeCoinForm();
+    await loadManageCoins();
+    alert('Coin added successfully.');
+  } catch (error) {
+    console.error('Add coin error:', error);
+    alert('Could not add coin: ' + error.message);
+  } finally {
+    saveBtn.disabled = false; saveBtn.textContent = 'Add Coin';
+  }
+});
+
+async function loadManageCoins() {
+  if (!manageCoinsList) return;
+  manageCoinsList.innerHTML = '<p class="text-muted">Loading coins...</p>';
+  const { data: coins, error } = await supabase.from('coins')
+    .select('id,name,symbol,logo_url,price,change,is_locked,is_hidden')
+    .order('created_at', { ascending: true });
+  if (error) {
+    console.error('Manage coins load error:', error);
+    manageCoinsList.innerHTML = '<p class="text-muted">Unable to load coins. Create the coins table using the SQL setup file.</p>';
+    return;
+  }
+  manageCoinsList.innerHTML = '';
+  (coins || []).forEach(coin => {
+    const row = document.createElement('div'); row.className = 'manage-coin-row';
+    const info = document.createElement('div'); info.className = 'manage-coin-info';
+    const img = document.createElement('img'); img.src = coin.logo_url; img.alt = coin.symbol;
+    const textWrap = document.createElement('div'); textWrap.className = 'manage-coin-text';
+    const name = document.createElement('strong'); name.textContent = coin.name;
+    const symbol = document.createElement('small'); symbol.textContent = coin.symbol;
+    textWrap.append(name, symbol); info.append(img, textWrap);
+    const status = document.createElement('span'); status.className = 'manage-coin-status';
+    status.textContent = coin.is_locked ? 'Locked' : (coin.is_hidden ? 'Hidden' : 'Active');
+    if (coin.is_locked) status.classList.add('status-locked');
+    else if (coin.is_hidden) status.classList.add('status-hidden');
+
+    const menuBtn = document.createElement('button'); menuBtn.className = 'coin-more-btn';
+    menuBtn.type = 'button'; menuBtn.textContent = '⋮'; menuBtn.setAttribute('aria-label', 'More options for ' + coin.name);
+    const dropdown = document.createElement('div'); dropdown.className = 'coin-dropdown hidden';
+    const options = [
+      { label: coin.is_locked ? 'Unlock' : 'Lock', action: 'lock' },
+      { label: coin.is_hidden ? 'Unhide' : 'Hide', action: 'hide' },
+      { label: 'M&M', action: 'mm' },
+      { label: 'Remove', action: 'remove', danger: true },
+      { label: 'Graph', action: 'graph' }
+    ];
+    options.forEach(option => {
+      const item = document.createElement('button'); item.type = 'button';
+      item.className = 'coin-dropdown-item' + (option.danger ? ' danger' : ''); item.textContent = option.label;
+      item.addEventListener('click', async ev => {
+        ev.stopPropagation(); dropdown.classList.add('hidden');
+        if (option.action === 'mm' || option.action === 'graph') {
+          alert(option.action === 'mm' ? 'M&M controls will be added later.' : 'Graph controls will be added later.');
+          return;
+        }
+        const actionLabel = option.label.toLowerCase();
+        const confirmed = confirm(`Are you sure you want to ${actionLabel} ${coin.name}?`);
+        if (!confirmed) return;
+        try {
+          if (option.action === 'remove') {
+            const { error: deleteError } = await supabase.from('coins').delete().eq('id', coin.id);
+            if (deleteError) throw deleteError;
+          } else {
+            const field = option.action === 'lock' ? 'is_locked' : 'is_hidden';
+            const { error: updateError } = await supabase.from('coins').update({ [field]: !coin[field] }).eq('id', coin.id);
+            if (updateError) throw updateError;
+          }
+          await loadManageCoins();
+        } catch (err) {
+          console.error('Coin action error:', err);
+          alert('Action failed: ' + err.message);
+        }
+      });
+      dropdown.appendChild(item);
+    });
+    menuBtn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      manageCoinsList.querySelectorAll('.coin-dropdown').forEach(menu => { if (menu !== dropdown) menu.classList.add('hidden'); });
+      dropdown.classList.toggle('hidden');
+    });
+    const menuWrap = document.createElement('div'); menuWrap.className = 'coin-menu-wrapper';
+    menuWrap.append(menuBtn, dropdown);
+    const left = document.createElement('div'); left.className = 'manage-coin-left'; left.append(info, status);
+    row.append(left, menuWrap); manageCoinsList.appendChild(row);
+  });
+  if (!coins || coins.length === 0) manageCoinsList.innerHTML = '<p class="text-muted">No coins added yet. Tap Add Coin to create one.</p>';
+}
+
+    // ---------- ADMIN DASHBOARD OVERLAY ----------
+
+const adminDashboardBtn = document.getElementById('adminDashboard');
+const adminDashboardOverlay = document.getElementById('adminDashboardOverlay');
+const closeAdminDashboardOverlay = document.getElementById('closeAdminDashboardOverlay');
+
+// Open Dashboard
+adminDashboardBtn?.addEventListener('click', () => {
+    adminDashboardOverlay?.classList.remove('hidden');
+});
+
+// Close Dashboard
+closeAdminDashboardOverlay?.addEventListener('click', () => {
+    adminDashboardOverlay?.classList.add('hidden');
+});
+
+// Close when clicking outside the dashboard content
+adminDashboardOverlay?.addEventListener('click', (e) => {
+    if (e.target === adminDashboardOverlay) {
+        adminDashboardOverlay.classList.add('hidden');
+    }
+});
+    const manageUsersBtn = document.getElementById('adminManageUsers');
+    const manageUsersOverlay = document.getElementById('manageUsersOverlay');
+    const closeManageUsersOverlay = document.getElementById('closeManageUsersOverlay');
+    const usersListItems = document.getElementById('usersListItems');
+    const totalUsersCount = document.getElementById('totalUsersCount');
+
+    // ---------- ADMIN WALLET FUNCTIONALITY ----------
+
+// Get Wallet elements
+const adminWalletBtn = document.getElementById('adminWallet');
+const adminWalletOverlay = document.getElementById('adminWalletOverlay');
+
+const walletMenuLimits = document.getElementById('walletMenuLimits');
+const walletMenuAccounts = document.getElementById('walletMenuAccounts');
+
+const adminLimitsOverlay = document.getElementById('adminLimitsOverlay');
+const adminAccountsOverlay = document.getElementById('adminAccountsOverlay');
+
+// Open Wallet overlay
+adminWalletBtn?.addEventListener('click', () => {
+    adminWalletOverlay.classList.remove('hidden');
+});
+
+// Close Wallet overlay
+document.getElementById('closeAdminWalletOverlay')
+.addEventListener('click', () => {
+    adminWalletOverlay.classList.add('hidden');
+});
+
+// Open Limits
+walletMenuLimits?.addEventListener('click', async () => {
+
+    const { data, error } = await supabase
+        .from('wallet_settings')
+        .select('*')
+        .eq('id', 1)
+        .single();
+
+    if (error) {
+        alert('Could not load wallet settings: ' + error.message);
+        return;
+    }
+
+    document.getElementById('adminMinDeposit').value = data.min_deposit;
+    document.getElementById('adminMaxDeposit').value = data.max_deposit;
+
+    document.getElementById('adminMinWithdraw').value = data.min_withdraw;
+    document.getElementById('adminMaxWithdraw').value = data.max_withdraw;
+
+    document.getElementById('adminMaxWithdrawWeek').value =
+        data.weekly_withdraw_limit;
+
+    adminWalletOverlay.classList.add('hidden');
+    adminLimitsOverlay.classList.remove('hidden');
+
+});
+
+// Open Accounts
+walletMenuAccounts?.addEventListener('click', () => {
+
+    adminWalletOverlay.classList.add('hidden');
+
+    adminAccountsOverlay.classList.remove('hidden');
+
+});
+
+// Close Limits
+document.getElementById('closeAdminLimitsOverlay')
+.addEventListener('click', () => {
+    adminLimitsOverlay.classList.add('hidden');
+});
+
+// Close Accounts
+document.getElementById('closeAdminAccountsOverlay')
+.addEventListener('click', () => {
+    adminAccountsOverlay.classList.add('hidden');
+});
+
+    // ---------- SAVE WALLET LIMITS ----------
+
+
+
+    document.getElementById('saveWalletSettings')
+.addEventListener('click', async () => {
+
+    const limits = {
+        id: 1,
+
+        min_deposit: Number(
+            document.getElementById('adminMinDeposit').value
+        ),
+
+        max_deposit: Number(
+            document.getElementById('adminMaxDeposit').value
+        ),
+
+        min_withdraw: Number(
+            document.getElementById('adminMinWithdraw').value
+        ),
+
+        max_withdraw: Number(
+            document.getElementById('adminMaxWithdraw').value
+        ),
+
+        weekly_withdraw_limit: Number(
+            document.getElementById('adminMaxWithdrawWeek').value
+        ),
+
+        updated_at: new Date().toISOString()
+    };
+
+    if (Object.values(limits).some(value =>
+        typeof value === 'number' &&
+        (!Number.isFinite(value) || value < 0)
+    )) {
+        alert('Please enter valid amounts.');
+        return;
+    }
+
+    if (
+        limits.min_deposit > limits.max_deposit ||
+        limits.min_withdraw > limits.max_withdraw ||
+        limits.weekly_withdraw_limit < limits.min_withdraw
+    ) {
+        alert('Please check your wallet limits.');
+        return;
+    }
+
+    const { error } = await supabase
+        .from('wallet_settings')
+        .upsert(limits, { onConflict: 'id' });
+
+    if (error) {
+        alert('Failed to save settings: ' + error.message);
+        return;
+    }
+
+  alert('Wallet settings saved successfully!');
+
+});
+
+ // ---------- REAL USERS FROM SUPABASE ----------
+
+let realUsers = [];
+
+let selectedUserEmail = '';
+let selectedUserCurrentBalance = 0;
+
+const searchUsers = document.getElementById('searchUsers');
+
+// Search users
+if (searchUsers) {
+  searchUsers.addEventListener('input', () => {
+    renderUsersList();
+  });
+}
+
+// Open Manage Users
+if (manageUsersBtn && manageUsersOverlay) {
+  manageUsersBtn.addEventListener('click', async () => {
+    manageUsersOverlay.classList.remove('hidden');
+    await renderUsersList();
+  });
+}
+
+// Close Manage Users
+if (closeManageUsersOverlay && manageUsersOverlay) {
+  closeManageUsersOverlay.addEventListener('click', () => {
+    manageUsersOverlay.classList.add('hidden');
+    document.getElementById('addMoneyToUserOverlay')?.classList.add('hidden');
+  });
+}
+
+manageUsersOverlay?.addEventListener('click', (e) => {
+  if (e.target === manageUsersOverlay) {
+    manageUsersOverlay.classList.add('hidden');
+    document.getElementById('addMoneyToUserOverlay')?.classList.add('hidden');
+  }
+});
+
+// Load real users from secure Supabase function
+async function renderUsersList() {
+
+  if (!usersListItems) return;
+
+  usersListItems.innerHTML = '<p>Loading users...</p>';
+
+  if (!window.supabase || !window.supabase.rpc) {
+    usersListItems.innerHTML = '<p>Supabase connection unavailable.</p>';
+    return;
+  }
+
+  const { data, error } = await window.supabase.rpc('admin_list_users');
+
+  if (error) {
+    console.error('Admin users error:', error);
+    usersListItems.innerHTML =
+      '<p>Unable to load users. Check admin permissions.</p>';
+    return;
+  }
+
+  realUsers = data || [];
+
+  // Sort users alphabetically
+  realUsers.sort((a, b) =>
+    (a.email || '').localeCompare(b.email || '')
+  );
+
+  // Update total users count
+  if (totalUsersCount) {
+    totalUsersCount.textContent = realUsers.length;
+  }
+
+  // Search filter
+  const searchTerm =
+    searchUsers?.value.trim().toLowerCase() || '';
+
+  const filteredUsers = realUsers.filter(user =>
+    (user.email || '').toLowerCase().includes(searchTerm)
+  );
+
+  if (filteredUsers.length === 0) {
+    usersListItems.innerHTML = '<p>No users found.</p>';
+    return;
+  }
+
+  // Display real users
+  usersListItems.innerHTML = filteredUsers.map(user => `
+    <div class="user-row" data-email="${user.email || ''}">
+
+      <div class="user-info">
+        <div class="user-email">
+          ${user.email || 'No email'}
+        </div>
+      </div>
+
+      <div class="user-balance">
+        ₹${Number(user.balance || 0).toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}
+      </div>
+
+      <div class="user-actions">
+        <button class="gear-btn"
+          data-email="${user.email || ''}">
+          ⚙
+        </button>
+      </div>
+
+    </div>
+  `).join('');
+
+  // Gear menu
+  document.querySelectorAll('.gear-btn').forEach(btn => {
+
+    btn.addEventListener('click', (e) => {
+
+      e.stopPropagation();
+
+      const email = btn.dataset.email;
+
+      const user = realUsers.find(u => u.email === email);
+
+      if (!user) return;
+
+      selectedUserEmail = user.email;
+      selectedUserCurrentBalance = Number(user.balance || 0);
+
+      document.getElementById('gearDropdown')?.remove();
+
+      const gearDropdown = document.createElement('div');
+
+      gearDropdown.id = 'gearDropdown';
+      gearDropdown.className = 'gear-dropdown';
+
+      gearDropdown.innerHTML = `
+        <div class="gear-dropdown-item">Add Balance</div>
+        <div class="gear-dropdown-item">History</div>
+        <div class="gear-dropdown-item">G history</div>
+      `;
+
+      const rect = btn.getBoundingClientRect();
+
+      gearDropdown.style.position = 'fixed';
+      gearDropdown.style.zIndex = '10001';
+      gearDropdown.style.left = (rect.right - 140) + 'px';
+      gearDropdown.style.right = 'auto';
+      gearDropdown.style.top = (rect.bottom + 8) + 'px';
+
+      document.body.appendChild(gearDropdown);
+      gearDropdown.querySelectorAll('.gear-dropdown-item').forEach((item) => {
+        if (item.textContent.trim() === 'Add Balance') {
+          item.addEventListener('click', () => {
+            gearDropdown.remove();
+            openAddMoneyToUser(user);
+          });
+        }
+        if (item.textContent.trim() === 'History') {
+          item.addEventListener('click', () => {
+            gearDropdown.remove();
+            openUserHistory(selectedUserEmail);
+          });
+        }
+      });
+      
+      setTimeout(() => {
+
+        document.addEventListener('click', function closeDropdown(e) {
+
+          if (!gearDropdown.contains(e.target)) {
+            gearDropdown.remove();
+            document.removeEventListener('click', closeDropdown);
+          }
+
+        });
+
+      }, 50);
+
+    });
+
+  });
+
+}
+
+   
+    
+    const addMoneyOverlay = document.getElementById('addMoneyToUserOverlay');
+    const addMoneyUserName = document.getElementById('addMoneyUserName');
+    const addMoneyAmount = document.getElementById('addMoneyAmount');
+    const addMoneyCurrentBalance = document.getElementById('addMoneyCurrentBalance');
+    const cancelAddMoney = document.getElementById('cancelAddMoneyToUser');
+    const confirmAddMoney = document.getElementById('confirmAddMoneyToUser');
+
+    function openAddMoneyToUser(user) {
+      if (addMoneyOverlay) addMoneyOverlay.classList.remove('hidden');
+      if (addMoneyUserName) addMoneyUserName.value = user.email;
+      if (addMoneyCurrentBalance) addMoneyCurrentBalance.value = '₹' + user.balance.toLocaleString('en-IN', {minimumFractionDigits:2});
+      if (addMoneyAmount) addMoneyAmount.value = '';
+      selectedUserEmail = user.email;
+      selectedUserCurrentBalance = user.balance;
+    }
+
+    if (cancelAddMoney && addMoneyOverlay) {
+      cancelAddMoney.addEventListener('click', () => {
+        addMoneyOverlay.classList.add('hidden');
+      });
+    }
+
+    if (confirmAddMoney && addMoneyOverlay) {
+      confirmAddMoney.addEventListener('click', async () => {
+        const amt = parseFloat(addMoneyAmount.value);
+        if (isNaN(amt) || amt <= 0) {
+          alert('Please enter a valid amount');
+          return;
+        }
+        const { error } = await window.supabase.rpc('admin_add_balance', {
+          target_email: selectedUserEmail,
+          p_amount: amt
+        });
+        if (error) {
+          alert(error.message);
+          return;
+        }
+        alert('₹' + amt.toLocaleString('en-IN') + ' added to ' + selectedUserEmail);
+        addMoneyOverlay.classList.add('hidden');
+        renderUsersList();
+      });
+    }
+  }
+
+  // ---------- Wallet: Min/Max limits & History ----------
+  if (page === 'wallet.html') {
+    // Min/Max deposit & withdrawal limits
+    const minDepositInput = document.getElementById('minDepositInput');
+    const maxDepositInput = document.getElementById('maxDepositInput');
+    const minWithdrawInput = document.getElementById('minWithdrawInput');
+    const maxWithdrawInput = document.getElementById('maxWithdrawInput');
+    const maxWithdrawWeekInput = document.getElementById('maxWithdrawWeekInput');
+    const currentWeekWithdrawInput = document.getElementById('currentWeekWithdrawInput');
+    
+// Load limits saved by Admin
+const walletLimits = loadWalletLimits();
+    if (minDepositInput) minDepositInput.value = walletLimits.minDeposit;
+    if (maxDepositInput) maxDepositInput.value = walletLimits.maxDeposit;
+    if (minWithdrawInput) minWithdrawInput.value = walletLimits.minWithdraw;
+    if (maxWithdrawInput) maxWithdrawInput.value = walletLimits.maxWithdraw;
+    if (maxWithdrawWeekInput) maxWithdrawWeekInput.value = walletLimits.maxWithdrawPerWeek;
+    if (currentWeekWithdrawInput) currentWeekWithdrawInput.value = walletLimits.currentWeekWithdrawn;
+
+   
+        await renderWalletHistory(document.getElementById('txList'));
+  }
+
+  // Highlight active bottom nav based on current page
+  document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
+    const href = item.getAttribute("href");
+    if (href === page) item.classList.add("active");
+    else item.classList.remove("active");
+  });
+});
+// ---------- Transaction history helpers ----------
+function safeText(value) {
+  const div = document.createElement('div');
+  div.textContent = value == null ? '' : String(value);
+  return div.innerHTML;
+}
+
+function txRowHtml(tx) {
+  const type = String(tx.type || '');
+  const isCredit = type === 'deposit';
+  const when = tx.created_at
+    ? new Date(tx.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+    : '';
+  const label = type.charAt(0).toUpperCase() + type.slice(1);
+  const amount = Number(tx.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+  return `
+    <div class="tx-item">
+      <div class="tx-meta">
+        <div class="tx-name">${safeText(label)}</div>
+        <div class="tx-time">${safeText(when)} · ${safeText(tx.status)}</div>
+      </div>
+      <div class="tx-amount ${isCredit ? 'credit' : 'debit'}">${isCredit ? '+' : '-'}₹${amount}</div>
+    </div>`;
+}
+
+async function renderWalletHistory(el) {
+  if (!el) return;
+  if (!currentUser) {
+    el.innerHTML = '<p class="text-muted">Login to see your transactions.</p>';
+    return;
+  }
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('id', { ascending: false })
+    .limit(50);
+  if (error) {
+    console.error('Transactions error:', error);
+    el.innerHTML = '<p class="text-muted">Unable to load transactions: ' + safeText(error.message) + '</p>';
+    return;
+  }
+  el.innerHTML = data.length
+    ? data.map(txRowHtml).join('')
+    : '<p class="text-muted">No transactions yet.</p>';
+}
+
+async function openUserHistory(email) {
+  const overlay = document.getElementById('userHistoryOverlay');
+  const list = document.getElementById('userHistoryList');
+  document.getElementById('userHistoryEmail').textContent = email;
+  list.innerHTML = '<p class="text-muted">Loading...</p>';
+  overlay.classList.remove('hidden');
+  const { data, error } = await window.supabase.rpc('admin_user_transactions', { target_email: email });
+  if (error) {
+    list.innerHTML = '<p class="text-muted">Unable to load history.</p>';
+    return;
+  }
+  list.innerHTML = data.length
+    ? data.map(txRowHtml).join('')
+    : '<p class="text-muted">No transactions yet.</p>';
+}
