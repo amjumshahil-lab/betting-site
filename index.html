@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIN PREDICTION | Minimal Trading</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Head -->
+  <header class="head">
+    <div class="container flex items-center justify-between">
+      <div class="brand">COIN <span class="accent">PREDICTION</span></div>
+      <nav class="nav-actions">
+      <a href="#" class="nav-btn" aria-label="Login">Login</a>
+<a href="#" class="nav-btn primary" aria-label="Register">Register</a>
+      </nav>
+    </div>
+  </header>
+
+   <!-- Coin list -->
+  <section class="coins-section">
+    <div class="container">
+      <div class="flex justify-between items-center mb-8">
+        <span class="section-label" style="font-size:1.1rem; color:var(--text);">Markets</span>
+      </div>
+      <div class="coin-grid" id="homeCoinGrid">
+        <p class="text-muted">Loading coins...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item active">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </a>
+    <a href="wallet.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2" ry="2"></rect><path d="M16 2a8 8 0 0 1 8 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4a8 8 0 0 1-8-8z"></path></svg>
+      <span>Wallet</span>
+    </a>
+    <a href="about.html" class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span>About</span>
+    </a>
+  </nav>
+
+  <!-- Full-screen Coin Trading page -->
+  <div class="coin-detail-overlay hidden" id="coinDetailOverlay">
+    <button class="close-coin-detail" id="closeCoinDetail" aria-label="Close">×</button>
+    <div class="coin-detail-page trading-page">
+      <section class="trading-chart-card" aria-label="Trading chart">
+        <canvas id="tradingChart" aria-label="Live colour trading chart"></canvas>
+        <div class="chart-round-label" id="chartRoundLabel">ROUND 220038</div>
+      </section>
+      <div class="trading-meta-row">
+        <div class="trade-number"><span>TRADE NO.</span><strong id="detailTradeId">220038</strong></div>
+        <div class="round-timer"><span>TIME LEFT</span><strong id="roundTimer">00:45</strong></div>
+      </div>
+      <section class="colour-bet-buttons" aria-label="Choose a colour">
+        <button class="colour-bet red-bet" data-colour="red" type="button">RED</button>
+        <button class="colour-bet blue-bet" data-colour="blue" type="button">BLUE</button>
+        <button class="colour-bet green-bet" data-colour="green" type="button">GREEN</button>
+      </section>
+      <section class="history-card">
+        <div class="history-tabs" role="tablist">
+          <button class="history-tab active" id="gameHistoryTab" type="button" role="tab">Game history</button>
+          <button class="history-tab" id="myHistoryTab" type="button" role="tab">My history</button>
+        </div>
+        <div class="history-table-wrap" id="gameHistoryPanel">
+          <div class="history-table-head"><span>Trade no.</span><span>Result</span><span>Colour</span></div>
+          <div id="gameHistoryRows" class="history-rows"><p class="history-empty">Waiting for the first result.</p></div>
+        </div>
+        <div class="history-table-wrap hidden" id="myHistoryPanel">
+          <div class="history-table-head my-history-head"><span>Trade no.</span><span>Bet</span><span>Amount</span><span>Result</span></div>
+          <div id="myHistoryRows" class="history-rows"><p class="history-empty">Your practice bets will appear here.</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bet-modal hidden" id="betAmountModal" role="dialog" aria-modal="true" aria-labelledby="betModalTitle">
+    <div class="bet-modal-card">
+      <button class="bet-modal-close" id="closeBetModal" type="button" aria-label="Close">×</button>
+      <h2 id="betModalTitle">Place practice bet</h2>
+      <p>Selected colour: <strong id="selectedBetColour">RED</strong></p>
+      <label for="betAmountInput">Amount</label>
+      <input id="betAmountInput" type="number" min="1" step="1" value="10" inputmode="numeric">
+      <p class="bet-modal-note">Demo mode: practice amounts only. No real money or wallet balance is used.</p>
+      <button id="confirmBetButton" class="confirm-bet-button" type="button">Confirm bet</button>
+      <p id="betModalError" class="bet-modal-error" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
