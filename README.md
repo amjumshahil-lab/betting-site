@@ -1,1 +1,1 @@
-# betting-site
+# COIN-PREDICTION
