@@ -788,7 +788,7 @@ if (amt > Number(limits.max_withdraw)) {
       closeBetModal();
       alert('Bet confirmed. ' + fmt(amount) + ' credits deducted from your wallet.');
     } catch (err) {
-      error.textContent = err.message || 'Unable to place bet. Please try again.';
+      error.textContent = err.message || 'Unable to place Trade. Please try again.';
     } finally {
       button.disabled = false;
       button.textContent = 'Confirm';
